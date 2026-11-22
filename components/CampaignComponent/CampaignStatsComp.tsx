@@ -2,8 +2,8 @@
 
 import React from "react";
 
-import ContentKanban from "@/components/campaigns/[id]/ContentKanban";
-import CampaignModal from "@/components/campaigns/CampaignModal";
+import ContentKanban from "@/components/CampaignComponent/ContentKanban";
+
 import {
   Calendar,
   Target,

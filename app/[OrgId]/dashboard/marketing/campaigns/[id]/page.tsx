@@ -2,32 +2,20 @@ import {
   getCampaignAnalytics,
   getCampaignContents,
 } from "@/actions/campaignDetails";
-import { CampaignStats } from "@/types";
-import CampaignStatsComp from "./CampaignStatsComp";
+import CampaignDetails from "@/components/CampaignComponent/CampaignDetails";
 
-interface CampaignDetailsPageProps {
-  params: Promise<{ OrgId: string; id: number }>;
+interface CampignProps {
+  params: Promise<{ id: string; OrgId: string }>;
 }
-export default async function CampaignDetailsPage({
-  params,
-}: CampaignDetailsPageProps) {
+
+export default async function CampaignDetailsPage({ params }: CampignProps) {
   const resolvedParams = await params;
   const campaignId = resolvedParams?.id;
   const orgId = resolvedParams?.OrgId;
-
-  const [analyticsRes, contentsRes] = await Promise.all([
-    getCampaignAnalytics(campaignId, orgId),
-    getCampaignContents(campaignId, orgId),
-  ]);
-
-  const rawData = analyticsRes.data as CampaignStats;
- 
   return (
-    <CampaignStatsComp
-      rawData={rawData}
-      campaignId={campaignId}
-      contentsRes={contentsRes}
+    <CampaignDetails
       orgId={orgId}
+      campaignId={campaignId}
     />
   );
 }
