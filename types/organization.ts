@@ -1,3 +1,5 @@
+import { Url } from "next/dist/shared/lib/router/router";
+
 export type MemberRole = 'admin' | 'member' | 'owner';
 
 export interface IOrganization {
@@ -41,4 +43,12 @@ export interface IAddMemberPayload {
   organization_id?: string;
   email: string;
   role: MemberRole;
+}
+export interface OrganizationType{
+  name:string;
+  phone:string
+  email:string;
+  address:string;
+  description:string;
+  logo?:string;
 }
