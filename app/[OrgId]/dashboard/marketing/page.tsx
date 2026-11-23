@@ -2,12 +2,14 @@ import {
   getMarketingAnalytics,
   getEffectiveCampaigns,
   getAllCampaigns,
-} from "@/actions/campaigns";
+} from "@/actions/CampaignsActions/campaigns";
 import MarketingAnalyticsDashboard from "@/components/marketing/MarketingAnalyticsDashboard";
 interface MarketingOverviewPageProps {
   params: Promise<{ OrgId: string }>;
 }
-export default async function MarketingOverviewPage({ params }: MarketingOverviewPageProps) {
+export default async function MarketingOverviewPage({
+  params,
+}: MarketingOverviewPageProps) {
   const resolvedParams = await params;
   const orgId = resolvedParams?.OrgId;
 

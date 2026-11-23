@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { api, getErrorMessage, getStatusMessage } from "@/lib/api/client";
 import type { Industry, CreateIndustryDTO } from "@/types/reference";
 
-export async function getindustries(
+export async function getIndustries(
   orgId?: string,
 ): Promise<{ success: boolean; message?: string; data: Industry[] }> {
   try {
@@ -46,8 +46,7 @@ export async function getindustries(
 }
 
 export async function createIndustry(
-  newName: string,
-  newColor: string,
+  industry: Industry,
   orgId?: string,
 ): Promise<{
   success: boolean;
@@ -63,12 +62,7 @@ export async function createIndustry(
       return { success: false, message: "Unauthorized" };
     }
 
-    const payload:CreateIndustryDTO= {
-      name: newName,
-      color: newColor,
-    };
-
-    const resdata = await api.post("/industries", payload, {
+    const resdata = await api.post("/industries", industry, {
       token,
       headers: { "X-Organization-ID": orgId },
     });
@@ -101,8 +95,7 @@ export async function createIndustry(
 
 export async function updateIndustry(
   id: number,
-  newName: string,
-  newColor: string,
+  industry: Industry,
   orgId?: string,
 ): Promise<{ success: boolean; message?: string; data?: Industry }> {
   try {
@@ -113,12 +106,7 @@ export async function updateIndustry(
       return { success: false, message: "Unauthorized" };
     }
 
-    const payload:CreateIndustryDTO = {
-      name: newName,
-      color: newColor,
-    };
-
-    const resdata = await api.patch(`/industries/${id}`, payload, {
+    const resdata = await api.patch(`/industries/${id}`, industry, {
       token,
       headers: { "X-Organization-ID": orgId },
     });

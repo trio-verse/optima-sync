@@ -16,10 +16,10 @@ import {
   getConnections,
   deleteConnection,
   updateConnectionStage,
-} from "@/actions/connectionActions";
+} from "@/actions/ConnectionActions/connectionActions";
 import ConnectionModal from "@/components/connections/ConnectionForm";
 import ActivityList from "./ActivityList";
-import {STAGES}  from "@/lib/utils/stages";
+import { STAGES } from "@/lib/utils/stages";
 
 const INITIATED_LABELS = {
   CLIENT: "Client",
@@ -64,14 +64,14 @@ export default function ConnectionsTimeline({ clientId, orgId }) {
   /* ── Quick Stage Change Handler ── */
   const handleStageChange = async (connectionId, newStage, currentConn) => {
     setConnections((prev) =>
-      prev.map((c) => (c.id === connectionId ? { ...c, stage: newStage } : c))
+      prev.map((c) => (c.id === connectionId ? { ...c, stage: newStage } : c)),
     );
-    
+
     const res = await updateConnectionStage(
       connectionId,
       newStage,
       orgId,
-      clientId
+      clientId,
     );
 
     if (res?.success) {
@@ -79,8 +79,8 @@ export default function ConnectionsTimeline({ clientId, orgId }) {
     } else {
       setConnections((prev) =>
         prev.map((c) =>
-          c.id === connectionId ? { ...c, stage: currentConn.stage } : c
-        )
+          c.id === connectionId ? { ...c, stage: currentConn.stage } : c,
+        ),
       );
       setToast({
         type: "error",
@@ -242,7 +242,9 @@ export default function ConnectionsTimeline({ clientId, orgId }) {
                     {/* اسم المنتج */}
                     <span className="text-gray-900 font-semibold text-xs sm:text-sm flex items-center gap-1.5 truncate max-w-[200px] sm:max-w-none">
                       <Package className="w-4 h-4 text-gray-400 shrink-0" />
-                      <span className="truncate">{conn.product?.name || "N/A"}</span>
+                      <span className="truncate">
+                        {conn.product?.name || "N/A"}
+                      </span>
                     </span>
 
                     {/* قائمة المنسدلة للـ Stage */}
@@ -284,7 +286,9 @@ export default function ConnectionsTimeline({ clientId, orgId }) {
                     {conn.assignee?.name && (
                       <span className="text-gray-500 text-xs flex items-center gap-1 shrink-0">
                         <User className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                        <span className="truncate max-w-[120px]">{conn.assignee.name}</span>
+                        <span className="truncate max-w-[120px]">
+                          {conn.assignee.name}
+                        </span>
                       </span>
                     )}
 

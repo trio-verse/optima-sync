@@ -7,7 +7,7 @@ import WorkspaceForm from "./WorkspaceForm";
 import TruncatedText from "../ui/TruncatedText";
 import Select, { SelectOption } from "../ui/Select";
 import Link from "next/link";
-import useWorkspaceStore from "@/hooks/useWorkspaceStore";
+import useWorkspaceStore from "@/hooks/WorkspaceState/useWorkspaceStore";
 const workspaceStatuses = Object.entries(WorkSpaceStatus).map(
   ([key, value]) => {
     return { key: key, value: value };

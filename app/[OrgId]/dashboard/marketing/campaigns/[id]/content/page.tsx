@@ -1,10 +1,10 @@
 import ContentForm from "@/components/campaigns/[id]/ContentForm";
-import { getCampaignContents } from "@/actions/campaignDetails";
+import { getCampaignContents } from "@/actions/CampaignsActions/campaignDetails";
 
 interface ContentPageProps {
-  params: Promise<{ OrgId: string; id: number; contentId:number }>;
+  params: Promise<{ OrgId: string; id: number; contentId: number }>;
 }
-export default async function ContentPage({ params}: ContentPageProps) {
+export default async function ContentPage({ params }: ContentPageProps) {
   const resolvedParams = await params;
   const campaignId = resolvedParams?.id;
   const orgId = resolvedParams?.OrgId;

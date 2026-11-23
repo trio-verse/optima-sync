@@ -20,7 +20,7 @@ import {
   FolderKanban,
   ListTodo,
 } from "lucide-react";
-import LogOutButton from "../../../actions/auth";
+import LogOutButton from "../../../actions/AuthActions/auth";
 
 export default function DashboardLayout({ children, params }) {
   const router = useRouter();

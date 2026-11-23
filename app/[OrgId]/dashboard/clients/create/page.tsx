@@ -4,7 +4,7 @@
 import { useState, use } from "react";
 import { useRouter } from "next/navigation";
 import ClientForm from "@/components/ClientForm";
-import { createClient } from "@/actions/clientActions";
+import { createClient } from "@/actions/ClientActions/clientActions";
 import { Client } from "@/types";
 
 interface CreateClientPageProps {
@@ -15,16 +15,18 @@ export default function CreateClientPage({ params }: CreateClientPageProps) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
-  const resolvedParams = params ? use(params) : null;            
-  const orgId = resolvedParams?.OrgId;      
+  const resolvedParams = params ? use(params) : null;
+  const orgId = resolvedParams?.OrgId;
 
-  const handleCreate = async (formDataPayload:Client, { actionType, resetForm }) => {
+  const handleCreate = async (
+    formDataPayload: Client,
+    { actionType, resetForm },
+  ) => {
     setIsSubmitting(true);
     setErrorMsg("");
- console.log("DEBUG createClient done:");
+    console.log("DEBUG createClient done:");
     try {
       const res = await createClient(formDataPayload, orgId);
-    
 
       if (res?.success) {
         if (actionType === "add_another") {
@@ -39,18 +41,22 @@ export default function CreateClientPage({ params }: CreateClientPageProps) {
           }
         }
       } else {
-        setErrorMsg(res?.message || "An error occurred while adding the client");
+        setErrorMsg(
+          res?.message || "An error occurred while adding the client",
+        );
         setIsSubmitting(false);
       }
     } catch (err) {
       console.error("Submission error:", err);
-      setErrorMsg("An unexpected error occurred while connecting to the server.");
+      setErrorMsg(
+        "An unexpected error occurred while connecting to the server.",
+      );
       setIsSubmitting(false);
     }
   };
 
   const handleClose = () => {
-    router.back(); 
+    router.back();
   };
 
   return (
@@ -62,7 +68,7 @@ export default function CreateClientPage({ params }: CreateClientPageProps) {
       )}
       <ClientForm
         onSubmit={handleCreate}
-        onClose={handleClose} 
+        onClose={handleClose}
         isSubmitting={isSubmitting}
         orgId={orgId}
       />

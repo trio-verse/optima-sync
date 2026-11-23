@@ -4,7 +4,10 @@ import { useState, useEffect, use, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import ClientForm from "@/components/ClientForm";
 import ConnectionsTimeline from "@/components/connections/ConnectionsTimeline";
-import { updateClient, getClients } from "@/actions/clientActions";
+import {
+  updateClient,
+  getClients,
+} from "@/actions/ClientActions/clientActions";
 import {
   Pencil,
   Trash2,
@@ -29,7 +32,7 @@ import {
   createStakeholder,
   updateStakeholder,
   deleteStakeholder,
-} from "@/actions/services/stakeholderService";
+} from "@/actions/StakeholderActions/stakeholderActions";
 import { Client } from "@/types/crm";
 
 interface ClientProfilePageProps {
@@ -37,11 +40,11 @@ interface ClientProfilePageProps {
 }
 
 export default function ClientProfilePage({ params }: ClientProfilePageProps) {
-   const resolvedParams = params ? use(params) : null;
-   const orgId = resolvedParams?.OrgId;
-   const clientId = resolvedParams?.id;
-   const clientIdNumber = clientId ? Number(clientId) : NaN;
-   const router = useRouter();
+  const resolvedParams = params ? use(params) : null;
+  const orgId = resolvedParams?.OrgId;
+  const clientId = resolvedParams?.id;
+  const clientIdNumber = clientId ? Number(clientId) : NaN;
+  const router = useRouter();
 
   const [clientData, setClientData] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -73,13 +76,11 @@ export default function ClientProfilePage({ params }: ClientProfilePageProps) {
       try {
         const [clientRes, stakeholderRes] = await Promise.all([
           getClients({}, orgId),
-          getStakeholders(clientId , orgId),
+          getStakeholders(clientId, orgId),
         ]);
 
         if (clientRes?.success) {
-          const found = clientRes.data.find(
-            (c) => c.id === Number(clientId),
-          );
+          const found = clientRes.data.find((c) => c.id === Number(clientId));
           setClientData(found || null);
         }
 
@@ -305,7 +306,9 @@ export default function ClientProfilePage({ params }: ClientProfilePageProps) {
             initialData={clientData}
             onSubmit={handleUpdate}
             isSubmitting={isSubmitting}
-            orgId={orgId} onClose={undefined}          />
+            orgId={orgId}
+            onClose={undefined}
+          />
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

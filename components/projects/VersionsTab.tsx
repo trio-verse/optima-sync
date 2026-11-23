@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Lock, Unlock, Loader2, Trash2, Pencil, X } from "lucide-react";
-import { getVersions, getVersionById, updateVersion, freezeVersion, deleteVersion } from "@/actions/versionActions";
+import { getVersions, getVersionById, updateVersion, freezeVersion, deleteVersion } from "@/actions/ProjectAction/versionActions";
 import type { ProjectVersion } from "@/types/project";
 export default function VersionsTab({
     projectId,

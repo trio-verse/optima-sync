@@ -22,10 +22,10 @@ import {
 import {
   createConnection,
   updateConnection,
-} from "@/actions/connectionActions";
-import { createClient } from "@/actions/clientActions";
-import { useConnectionSelects } from "@/hooks/useConnectionSelects";
-import { useClientLookups } from "@/hooks/useClientLookups";
+} from "@/actions/ConnectionActions/connectionActions";
+import { createClient } from "@/actions/ClientActions/clientActions";
+import { useConnectionSelects } from "@/hooks/ConnectionState/useConnectionSelects";
+import { useClientLookups } from "@/hooks/ClientState/useClientLookups";
 import { Connection, ConnectionRequest } from "@/types/Connection";
 import { Client, CreateClientInput } from "@/types";
 

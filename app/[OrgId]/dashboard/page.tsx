@@ -22,7 +22,7 @@ import {
   DollarSign,
 } from "lucide-react";
 import { STAGES } from "@/lib/utils/stages";
-import { getSalesStats } from "@/actions/SalesStats";
+import { getSalesStats } from "@/actions/SalesStatsActions/SalesStats";
 import { SalesStats } from "@/types/SalesStats";
 
 interface SalesDashboardPageProps {

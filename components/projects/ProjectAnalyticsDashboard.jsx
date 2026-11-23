@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { 
   getProjectQueryBuilderSchema, 
   getProjectQueryResults 
-} from "@/actions/projectQueryActions";
+} from "@/actions/ProjectAction/projectQueryActions";
 import { 
   Plus, 
   X, 

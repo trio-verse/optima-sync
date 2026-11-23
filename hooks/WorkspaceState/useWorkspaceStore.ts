@@ -11,7 +11,7 @@ import {
   getWorkspaces,
   getWorkspacesStats,
   updateWorkspace,
-} from "@/actions/workspaceActions";
+} from "@/actions/WorkspaceActions/workspaceActions";
 import { useState } from "react";
 
 export default function useWorkspaceStore(orgId: string) {
@@ -23,8 +23,6 @@ export default function useWorkspaceStore(orgId: string) {
 
   const statsKey = ["workspace-stats", orgId];
 
-
-
   const workspaceQuery = useQuery({
     queryKey,
     queryFn: async () => {
@@ -32,7 +30,7 @@ export default function useWorkspaceStore(orgId: string) {
         selectedStatus && selectedStatus !== "all"
           ? { status: selectedStatus }
           : {};
-      const response = await getWorkspaces(orgId , filterParams);
+      const response = await getWorkspaces(orgId, filterParams);
       return response.data;
     },
   });
@@ -58,32 +56,25 @@ export default function useWorkspaceStore(orgId: string) {
   });
 
   const updateMutation = useMutation({
-     mutationFn: async (workspace: WorkSpace) => {
-      const response = await updateWorkspace(workspace.id , workspace, orgId);
+    mutationFn: async (workspace: WorkSpace) => {
+      const response = await updateWorkspace(workspace.id, workspace, orgId);
       return response.data;
     },
     onSuccess: (updatedWorkspace: WorkSpace) => {
-    queryClient.setQueryData<WorkSpace[]>(
-      queryKey,
-      (oldWorkspaces) => {
+      queryClient.setQueryData<WorkSpace[]>(queryKey, (oldWorkspaces) => {
         if (!oldWorkspaces) return oldWorkspaces;
 
         return oldWorkspaces.map((workspace) =>
-          workspace.id === updatedWorkspace.id
-            ? updatedWorkspace
-            : workspace
+          workspace.id === updatedWorkspace.id ? updatedWorkspace : workspace,
         );
-      }
-    );
+      });
+    },
 
- 
-  },
-
-  onError: (error) => {
-    console.log(error);
-  },
+    onError: (error) => {
+      console.log(error);
+    },
   });
-  
+
   const changeStatusMutation = useMutation({
     mutationFn: async ({
       workspace,
@@ -104,7 +95,7 @@ export default function useWorkspaceStore(orgId: string) {
       });
       queryClient.invalidateQueries({ queryKey: statsKey });
     },
-    
+
     onError: (error) => {
       console.log(error);
     },
@@ -132,8 +123,8 @@ export default function useWorkspaceStore(orgId: string) {
     percent,
     selectedStatus,
     setSelectedStatus,
-    updateWorkspace:updateMutation.mutate,
-    isUpdate:updateMutation.isPending,
+    updateWorkspace: updateMutation.mutate,
+    isUpdate: updateMutation.isPending,
     updateError: updateMutation.error?.message,
   };
 }

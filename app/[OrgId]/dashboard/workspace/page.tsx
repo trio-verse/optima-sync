@@ -3,14 +3,11 @@ import ProgressBar from "@/components/ui/ProgressBar";
 import WorkspaceStateCard from "@/components/workspace/WorkspaceStateCard";
 import FilterItem from "@/components/workspace/FilterItem";
 import WorkspaceItemCard from "@/components/workspace/WorkspaceItemCard";
-import {
-  WorkSpaceFilter,
-  WorkSpaceStatus,
-} from "@/types/workspaceTypes";
+import { WorkSpaceFilter, WorkSpaceStatus } from "@/types/workspaceTypes";
 import { Model } from "@/components/ui/Model";
 import WorkspaceForm from "@/components/workspace/WorkspaceForm";
 import { use } from "react";
-import useWorkspaceStore from "@/hooks/useWorkspaceStore";
+import useWorkspaceStore from "@/hooks/WorkspaceState/useWorkspaceStore";
 const workspaceFilters = Object.entries(WorkSpaceFilter).map(([key, value]) => {
   return { key: key, value: value };
 });
@@ -46,10 +43,7 @@ const Workspace = ({ params }: WorkspacePageProps) => {
           buttonText="Add New Workspace"
         >
           {(closeModal) => (
-            <WorkspaceForm
-              OrgId={orgId}
-              onSuccessClose={closeModal} 
-            />
+            <WorkspaceForm OrgId={orgId} onSuccessClose={closeModal} />
           )}
         </Model>
       </div>

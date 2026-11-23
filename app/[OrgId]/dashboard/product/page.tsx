@@ -22,7 +22,7 @@ import {
   createProduct,
   updateProduct,
   deleteProduct,
-} from "@/actions/services/productsService";
+} from "@/actions/ProductsActions/productsActions";
 import { CreateProductDTO, Product } from "@/types/reference";
 
 interface ProductsPageProps {
@@ -182,7 +182,7 @@ export default function ProductsPage({ params }: ProductsPageProps) {
   const totalProducts = products.length;
   const totalPrices =
     totalProducts > 0
-      ? products.reduce((acc, curr) => acc + (Number(curr.price)), 0).toFixed(2)
+      ? products.reduce((acc, curr) => acc + Number(curr.price), 0).toFixed(2)
       : 0;
 
   return (

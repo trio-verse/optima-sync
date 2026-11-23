@@ -1,8 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import sendOtpToEmail from "@/actions/registerUser";
-import { VerifyOtp } from "@/actions/registerUser";
+import sendOtpToEmail from "@/actions/AuthActions/registerUser";
+import { VerifyOtp } from "@/actions/AuthActions/registerUser";
 import { AnimatePresence, motion, Reorder } from "framer-motion";
 import EmailStep from "./EmailStep";
 import OtpStep from "./OtpStep";

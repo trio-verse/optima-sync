@@ -3,7 +3,10 @@
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { createCampaign, updateCampaign } from "@/actions/campaigns";
+import {
+  createCampaign,
+  updateCampaign,
+} from "@/actions/CampaignsActions/campaigns";
 import { campaignSchema } from "@/lib/validations/campaignSchema"; // تأكدي من مسار الـ Schema الصحيح
 import {
   Campaign,

@@ -18,8 +18,11 @@ import {
   Code,
   ArrowLeft,
 } from "lucide-react";
-import { createContent, updateContent } from "@/actions/campaignDetails";
-import { getChannels } from "@/actions/services/channelService";
+import {
+  createContent,
+  updateContent,
+} from "@/actions/CampaignsActions/campaignDetails";
+import { getChannels } from "@/actions/ChannelActions/channelActions";
 import { CampaignContent } from "@/types";
 
 interface NewErrors {

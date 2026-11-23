@@ -1,5 +1,5 @@
 // marketing/campaign/page.jsx
-import { getEffectiveCampaigns } from "@/actions/campaigns";
+import { getEffectiveCampaigns } from "@/actions/CampaignsActions/campaigns";
 import CampaignsTable from "@/components/campaigns/CampaignsTable";
 
 interface CampaignsPageProps {

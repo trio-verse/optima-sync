@@ -3,7 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { updateContentStatus, confirmContentCost } from "@/actions/campaignDetails";
+import {
+  updateContentStatus,
+  confirmContentCost,
+} from "@/actions/CampaignsActions/campaignDetails";
 import { CampaignContent, ContentStatus } from "@/types";
 
 const COLUMNS = [
@@ -14,13 +17,11 @@ const COLUMNS = [
   { id: "published", label: "Published" },
 ];
 
-export default function ContentKanban({
-  orgId,
-  campaignId,
-  initialContents,
-}) {
+export default function ContentKanban({ orgId, campaignId, initialContents }) {
   const router = useRouter();
-  const [contents, setContents] = useState<CampaignContent>(initialContents || []);
+  const [contents, setContents] = useState<CampaignContent>(
+    initialContents || [],
+  );
   const [loadingId, setLoadingId] = useState(null);
 
   /* ── التغيير عبر الـ Endpoint الجديد ── */
@@ -66,8 +67,7 @@ export default function ContentKanban({
           c.id === contentId
             ? {
                 ...c,
-                cost:
-                  res.data?.cost || new Date().toISOString(),
+                cost: res.data?.cost || new Date().toISOString(),
               }
             : c,
         ),
@@ -169,7 +169,10 @@ export default function ContentKanban({
                         <select
                           value={item.status}
                           onChange={(e) =>
-                            handleStatusChange(item.id, e.target.value as ContentStatus)
+                            handleStatusChange(
+                              item.id,
+                              e.target.value as ContentStatus,
+                            )
                           }
                           disabled={loadingId === item.id}
                           className="w-full rounded border border-gray-200 p-1 text-xs outline-none bg-gray-50 font-medium"

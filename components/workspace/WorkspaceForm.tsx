@@ -5,8 +5,11 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { workspaceScema, ZWorkspace } from "@/lib/validations/workspaceScema";
 import { WorkSpace } from "@/types/workspaceTypes";
-import { createWorkspace, updateWorkspace } from "@/actions/workspaceActions";
-import useWorkspaceStore from "@/hooks/useWorkspaceStore";
+import {
+  createWorkspace,
+  updateWorkspace,
+} from "@/actions/WorkspaceActions/workspaceActions";
+import useWorkspaceStore from "@/hooks/WorkspaceState/useWorkspaceStore";
 interface WorkSpaceFormProps {
   initialData?: WorkSpace;
   OrgId: string;
@@ -34,8 +37,6 @@ const WorkspaceForm = ({
   });
 
   const onSuccess = async (data: ZWorkspace) => {
-    let result;
-
     if (isEditMode && initialData) {
       updateWorkspace({ ...initialData, ...data });
     } else {

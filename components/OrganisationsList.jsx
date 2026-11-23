@@ -15,7 +15,7 @@ export default function OrganisationsList({ organisations }) {
                     <h1 className="text-zinc-900 font-extrabold text-xl">
                         Your Organisations
                     </h1>
-                    <Link href="/create-profile">
+                    <Link href="/newOrganization">
                         <button className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm transition-colors">
                             <Plus className="w-3.5 h-3.5" />
                             New Organaisation

@@ -25,7 +25,7 @@ export default function WelcomeNoOrg() {
                     your team, projects, and ERP operations.
                 </p>
 
-                <Link href="/create-profile" className="w-full">
+                <Link href="/newOrganization" className="w-full">
                     <button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm py-3 rounded-xl shadow-lg shadow-blue-500/20 transition-colors">
                         Create Your Organisation
                     </button>

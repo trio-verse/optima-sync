@@ -1,7 +1,7 @@
 import {
   getCampaignAnalytics,
   getCampaignContents,
-} from "@/actions/campaignDetails";
+} from "@/actions/CampaignsActions/campaignDetails";
 import { CampaignStats } from "@/types";
 import CampaignStatsComp from "./CampaignStatsComp";
 
@@ -21,7 +21,7 @@ export default async function CampaignDetailsPage({
   ]);
 
   const rawData = analyticsRes.data as CampaignStats;
- 
+
   return (
     <CampaignStatsComp
       rawData={rawData}

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Plus, Users } from "lucide-react";
-import { createEmployee, getEmployees } from "@/actions/employees";
+import { createEmployee, getEmployees } from "@/actions/EmployeeActions/employees";
 import EmployeeForm from "./EmployeeForm";
 
 function formatDate(value) {

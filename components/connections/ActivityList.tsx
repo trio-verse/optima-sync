@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { MessageSquare, User, Calendar, Loader2, Plus, Pencil, Trash2 } from "lucide-react";
-import { getActivities, createActivity, updateActivity, deleteActivity } from "@/actions/activityActions"; 
+import { getActivities, createActivity, updateActivity, deleteActivity } from "@/actions/ActivityActions/activityActions"; 
 import ActivityModal from "./ActivityModal";
 import { Activity } from "@/types/Connection";
 

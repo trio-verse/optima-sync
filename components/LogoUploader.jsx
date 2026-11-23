@@ -33,26 +33,36 @@ export default function LogoUploader({
     }
   };
 
-  const handleSave = async (e) => {
-    e.stopPropagation();
-    if (!selectedFile) return;
+ const handleSave = async (e) => {
+  e.stopPropagation();
 
-    setLoading(true);
-    setError("");
-    setSuccess(false);
+  if (!selectedFile) return;
 
+  setLoading(true);
+  setError("");
+  setSuccess(false);
+
+  try {
     const res = await onUpload(selectedFile);
 
     if (res?.success) {
       setSuccess(true);
       setSelectedFile(null);
-      setTimeout(() => setSuccess(false), 3000);
+
+      const uploadedLogo = res.data?.logo_url;
+
+      if (uploadedLogo) {
+        setPreviewUrl(uploadedLogo);
+      }
     } else {
       setError(res?.message || "Failed to upload image.");
     }
+  } catch (error) {
+    setError("Something went wrong while uploading the logo.");
+  } finally {
     setLoading(false);
-  };
-
+  }
+};
   return (
     <div className="flex flex-col items-center justify-center text-center">
       {error && (

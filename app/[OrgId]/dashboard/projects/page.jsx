@@ -6,7 +6,7 @@ import {
   getProjectQueryBuilderStructure,
   executeProjectQuery,
   getProjectAnalytics,
-} from "@/actions/projectAnalytics";
+} from "@/actions/ProjectAction/projectAnalytics";
 import {
   serializeQueryPayload,
   parseQueryParamsToRules,

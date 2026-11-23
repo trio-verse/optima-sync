@@ -30,9 +30,12 @@ import {
   createProject,
   updateProject,
   deleteProject,
-} from "@/actions/projectAction";
-import { getClients, createClient } from "@/actions/clientActions";
-import { useClientLookups } from "@/hooks/useClientLookups";
+} from "@/actions/ProjectAction/projectAction";
+import {
+  getClients,
+  createClient,
+} from "@/actions/ClientActions/clientActions";
+import { useClientLookups } from "@/hooks/ClientState/useClientLookups";
 import type {
   Project,
   CreateProjectInput,
@@ -40,7 +43,7 @@ import type {
 } from "@/types/project";
 import type { Client, CreateClientInput } from "@/types/crm";
 
-import { generateProjectToken } from "@/actions/publicProjectActions";
+import { generateProjectToken } from "@/actions/ProjectAction/publicProjectActions";
 import { Printer } from "lucide-react";
 import ProjectFormModal from "./ProjectModal";
 interface NewProjectFormState {
@@ -189,10 +192,9 @@ export default function ProjectsTable({ orgId }: ProjectsTableProps) {
     setTimeout(() => setCopied(false), 2000);
   };
 
-
   // Mutation لإضافة عميل جديد بكافة الحقول
   const addClientMutation = useMutation<any, Error, any>({
-    mutationFn: (clientPayload: any) => createClient(clientPayload,orgId),
+    mutationFn: (clientPayload: any) => createClient(clientPayload, orgId),
     onSuccess: (result: any) => {
       if (result?.success) {
         const createdClient = result.data || {};
@@ -574,7 +576,7 @@ export default function ProjectsTable({ orgId }: ProjectsTableProps) {
           </p>
         </div>
 
-<div className="flex flex-col gap-3 w-full sm:w-auto">
+        <div className="flex flex-col gap-3 w-full sm:w-auto">
           {/* حاوية الأزرار العلوية */}
           <div className="flex items-center gap-2.5 sm:gap-3 justify-end flex-wrap">
             <button
@@ -636,7 +638,6 @@ export default function ProjectsTable({ orgId }: ProjectsTableProps) {
                   )}
                   <span>{copied ? "Copied" : "Copy Link"}</span>
                 </button>
-
               </div>
             </div>
           )}

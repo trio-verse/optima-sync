@@ -1,17 +1,35 @@
-export type MemberRole = 'admin' | 'member' | 'owner';
+import { Product } from "./reference";
 
-export interface IOrganization {
+export type MemberRole = "admin" | "member" | "owner";
+
+export interface OrganizationRequest {
+  id?: string;
+  name: string;
+  email: string;
+  phone: string;
+  description?: string;
+  address: string;
+}
+
+export interface Organization {
   id: string;
   name: string;
-  email?: string;
-  phone?: string;
-  address?: string;
-  description?: string;
-  logo_url?: string;
-  created_at: string;
-  updated_at?: string;
+  role: string;
+  phone_number: string;
+  email: string;
+  address: string;
+  description: string | null;
+  logo_url: string | null;
+  members_count: number;
+  clients_count: number;
+  owner: User;
+  members: OrgMember[];
+  products: Product[];
+  createdAt: string;
+  updatedAt: string;
 }
-export interface User{
+
+export interface User {
   id: string;
   name: string;
   email: string;
@@ -26,18 +44,13 @@ export interface OrgMember {
 export interface OrgMemberRequest {
   role: MemberRole;
   email: string;
-};
-
-export interface ICreateOrganizationPayload {
-  name: string;
-  email?: string;
-  phone?: string;
-  address?: string;
-  description?: string;
-  logo?: File;
 }
 
-export interface IAddMemberPayload {
+export interface UploadOrganizationLogo {
+  logo_url?: string;
+}
+
+export interface AddMemberPayload {
   organization_id?: string;
   email: string;
   role: MemberRole;

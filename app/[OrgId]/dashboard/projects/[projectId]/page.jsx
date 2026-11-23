@@ -1,4 +1,4 @@
-import { getProjectById } from "@/actions/projectDetailsAction"; // مسار ملف الأكشن الخاص بك
+import { getProjectById } from "@/actions/ProjectAction/projectDetailsAction"; // مسار ملف الأكشن الخاص بك
 import ProjectDetailsView from "@/components/projects/ProjectDeatails"; // مكون الواجهة الرئيسي (Client Component)
 
 export default async function ProjectDetailsPage({ params}) {

@@ -25,21 +25,21 @@ import {
   createCity,
   updateCity,
   deleteCity,
-} from "@/actions/services/cityService";
+} from "@/actions/CityActions/cityActions";
 
 import {
-  getindustries,
+  getIndustries,
   createIndustry,
   updateIndustry,
   deleteIndustry,
-} from "@/actions/services/industryService";
+} from "@/actions/IndustryActions/industryActions";
 
 import {
   getChannels,
   createChannel,
   updateChannel,
   deleteChannel,
-} from "@/actions/services/channelService";
+} from "@/actions/ChannelActions/channelActions";
 import type { City, Industry, Channel } from "@/types/reference";
 
 type ReferenceTab = "cities" | "industries" | "channels";
@@ -124,7 +124,7 @@ export default function ReferenceDataPage({ params }: PageProps) {
   const industriesQuery = useQuery<Industry[]>({
     queryKey: ["industries", orgId],
     queryFn: async () => {
-      const res = await getindustries(orgId);
+      const res = await getIndustries(orgId);
       console.log("############", res);
       if (res.success) return res.data || [];
       throw new Error(res.message || "Failed to load industries");

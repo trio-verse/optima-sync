@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { api ,   getErrorMessage, getStatusMessage} from "@/lib/api/client";
-import type { Channel , CreateChannelDTO  } from "@/types/reference";
+import type { Channel } from "@/types/reference";
 
 export async function getChannels(orgId?:string): Promise<{ success: boolean; message?: string; data: Channel[] }> {
   try {
@@ -46,7 +46,7 @@ export async function getChannels(orgId?:string): Promise<{ success: boolean; me
 }
 
 
-export async function createChannel(newName: string, newColor: string, orgId?: string): Promise<{
+export async function createChannel(channel: Channel, orgId?: string): Promise<{
   success: boolean;
   message?: string;
   data?: Channel;
@@ -61,12 +61,8 @@ export async function createChannel(newName: string, newColor: string, orgId?: s
       return { success: false, message: "Unauthorized" };
     }
 
-    const payload:CreateChannelDTO = {
-      name: newName,
-      color: newColor,
-    };
 
-    const resdata = await api.post("/channels", payload, {
+    const resdata = await api.post("/channels", channel, {
       token,
       headers: { "X-Organization-ID": orgId },
     });
@@ -97,7 +93,7 @@ export async function createChannel(newName: string, newColor: string, orgId?: s
 }
 
 
-export async function updateChannel(id: number, newName: string, newColor: string, orgId?: string): Promise<{ success: boolean; message?: string; data?: Channel }> {
+export async function updateChannel(id: number,channel: Channel, orgId?: string): Promise<{ success: boolean; message?: string; data?: Channel }> {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get("token")?.value;
@@ -107,12 +103,9 @@ export async function updateChannel(id: number, newName: string, newColor: strin
       return { success: false, message: "Unauthorized" };
     }
 
-    const payload: CreateChannelDTO = {
-      name: newName,
-      color: newColor,
-    };
+ 
 
-    const resdata = await api.patch(`/channels/${id}`, payload, {
+    const resdata = await api.patch(`/channels/${id}`, channel, {
       token,
       headers: { "X-Organization-ID": orgId },
     });

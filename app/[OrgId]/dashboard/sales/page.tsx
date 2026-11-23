@@ -28,8 +28,8 @@ import {
   getAllConnections,
   deleteConnection,
   updateConnectionStage,
-} from "@/actions/connectionActions";
-import { useConnectionSelects } from "@/hooks/useConnectionSelects";
+} from "@/actions/ConnectionActions/connectionActions";
+import { useConnectionSelects } from "@/hooks/ConnectionState/useConnectionSelects";
 import ConnectionModal from "@/components/connections/ConnectionForm";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useInView } from "react-intersection-observer";

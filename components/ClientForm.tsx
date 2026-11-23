@@ -2,7 +2,7 @@
 
 import { FormEvent, SyntheticEvent, useState } from "react";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import { useClientLookups } from "@/hooks/useClientLookups";
+import { useClientLookups } from "@/hooks/ClientState/useClientLookups";
 import {
   Loader2,
   Plus,
@@ -13,8 +13,8 @@ import {
   Building2,
 } from "lucide-react";
 import { clientSchema } from "@/lib/validations/clientSchema";
-import { createCity } from "@/actions/services/cityService";
-import { createIndustry } from "@/actions/services/industryService";
+import { createCity } from "@/actions/CityActions/cityActions";
+import { createIndustry } from "@/actions/IndustryActions/industryActions";
 import { Client } from "@/types";
 
 const CLIENT_TYPES = [

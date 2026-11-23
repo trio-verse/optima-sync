@@ -1,4 +1,4 @@
-import { getMyOrganisations } from "@/actions/getMyOrgs";
+import { getMyOrganisations } from "@/actions/OrganizationActions/getMyOrgs";
 import OrganisationsList from "@/components/OrganisationsList";
 import WelcomeNoOrg from "@/components/WelcomeNoOrg";
 

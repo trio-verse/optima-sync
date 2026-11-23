@@ -4,12 +4,15 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useInView } from "react-intersection-observer";
-import { deleteCampaign, getEffectiveCampaigns } from "@/actions/campaigns";
+import {
+  deleteCampaign,
+  getEffectiveCampaigns,
+} from "@/actions/CampaignsActions/campaigns";
 import CampaignModal from "./CampaignModal";
 
 import { Pencil, Trash2 } from "lucide-react";
 
-export default function CampaignsTable({ initialCampaigns , orgId }) {
+export default function CampaignsTable({ initialCampaigns, orgId }) {
   const router = useRouter();
   const [statusFilter, setStatusFilter] = useState("all");
   const [sortBy, setSortBy] = useState("cpl");

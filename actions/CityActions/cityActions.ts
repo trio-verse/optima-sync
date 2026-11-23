@@ -45,7 +45,7 @@ export async function getcities(orgId?:string): Promise<{ success: boolean; mess
 }
 
 
-export async function createCity(newName:string, newColor:string,orgId?:string): Promise<{ success: boolean; message?: string; data?: City; id?: number }> {
+export async function createCity(City:City,orgId?:string): Promise<{ success: boolean; message?: string; data?: City; id?: number }> {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get("token")?.value;
@@ -55,13 +55,10 @@ export async function createCity(newName:string, newColor:string,orgId?:string):
       return { success: false, message: "Unauthorized" };
     }
 
-    const payload: CreateCityDTO = {
-      name: newName,
-      color: newColor,
-    };
 
 
-    const resdata = await api.post("/cities", payload, {
+
+    const resdata = await api.post("/cities", City, {
       token,
       headers: { "X-Organization-ID": orgId },
     });
@@ -93,7 +90,7 @@ export async function createCity(newName:string, newColor:string,orgId?:string):
 }
 
 
-export async function updateCity(id:number, newName:string, newColor:string,orgId?:string): Promise<{ success: boolean; message?: string; data?: City }> {
+export async function updateCity(id:number, City:City,orgId?:string): Promise<{ success: boolean; message?: string; data?: City }> {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get("token")?.value;
@@ -103,12 +100,9 @@ export async function updateCity(id:number, newName:string, newColor:string,orgI
       return { success: false, message: "Unauthorized" };
     }
 
-    const payload: CreateCityDTO = {
-      name: newName,
-      color: newColor,
-    };
 
-    const resdata = await api.patch(`/cities/${id}`, payload, {
+
+    const resdata = await api.patch(`/cities/${id}`, City, {
       token,
       headers: { "X-Organization-ID": orgId },
     });

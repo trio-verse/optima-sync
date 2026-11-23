@@ -33,7 +33,7 @@
     "**/*.mts",
     "**/*.ts",
     "**/*.tsx"
-, "components/ui/card.jsx", "components/ui/chart.jsx"  ],
+, "components/ui/card.jsx", "components/ui/chart.jsx", "actions/OrganizationActions/createNewOrganisation.ts"  ],
   "exclude": [
     "node_modules"
   ]
