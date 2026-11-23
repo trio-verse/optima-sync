@@ -1,8 +1,8 @@
 export type ApiResponse<T> = {
   success: boolean;
-  data: T;
+  data?: T;
   status: number;
-  error: string;
+  error?: string;
   details?: unknown;
 };
 
