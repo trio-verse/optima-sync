@@ -1,75 +1,67 @@
-import { ApiFetchOptions } from "@/types";
+import "server-only";
 import { cookies } from "next/headers";
-const BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  "https://optima.trio-verse.com/api/v1";
+import { ApiResponse } from './api-response';
 
-export async function apiFetchV2<T>(
-  endpoint: string,
-  options: ApiFetchOptions = {},
-):Promise<T> {
-  const {
-    method = "GET",
-    headers = {},
-    body,
-    token: customToken,
-    params,
-    ...customConfig
-  } = options;
-  const cookieStore = await cookies();
-  let token = customToken || cookieStore.get("token")?.value;
-  let url = `${BASE_URL}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
-  const defaultHeaders: Record<string, string> = {
-    Accept: "application/json",
-    ...({ "Content-Type": "application/json" }),
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    ...(headers as Record<string, string>),
-  };
-  const config: RequestInit = {
-    method,
-    headers: defaultHeaders,
-    body: body,
-    ...customConfig,
-  };
 
-  try {
-    let response = await fetch(url, config);
-    const data = await response.json();
-    if (!response.ok) throw new Error("failed to Fetch"); 
-    return data as T;
-  } catch (error) {
-    throw new Error(error); 
+const API_BASE = process.env.API_URL ?? "https://trioverse.runasp.net";
+export const TOKEN_COOKIE = "tv_token";
+
+type Options = Omit<RequestInit, "body" | "headers"> & {
+  body?: unknown;
+  headers?: Record<string, string>;
+  auth?: boolean;
+};
+
+function messageFrom(input: unknown): string | undefined {
+  if (typeof input === "string" && input) return input;
+  if (input && typeof input === "object") {
+    const o = input as Record<string, unknown>;
+    for (const k of ["message", "detail", "title"]) {
+      if (typeof o[k] === "string") return o[k] as string;
+    }
   }
 }
 
-export const apiV2 = {
-  get: async <T>(endpoint: string, options: ApiFetchOptions = {}) =>
-   await apiFetchV2(endpoint, { ...options, method: "GET" }),
 
-  post:async <T>(endpoint: string, body?: unknown, options: ApiFetchOptions = {}) =>
-    apiFetchV2(endpoint, {
-      ...options,
-      method: "POST",
-      body,
-    }),
+export async function http<T>(
+  path: string,
+  opts: Options = {},
+): Promise<ApiResponse<T>> {
+  const { body, headers, auth = true, ...init } = opts;
+  const header = new Headers(headers);
+  header.set("Accept", "application/json");
+  if (body !== undefined) header.set("Content-Type", "application/json");
 
-  put:async <T>(endpoint: string, body?: unknown, options: ApiFetchOptions = {}) =>
-    apiFetchV2(endpoint, {
-      ...options,
-      method: "PUT",
-      body,
-    }),
+  try {
+    if (auth) {
+      const token = (await cookies()).get(TOKEN_COOKIE)?.value;
+      if (token) header.set("Authorization", `Bearer ${token}`);
+    }
 
-  patch:async <T>(endpoint: string, body?: unknown, options: ApiFetchOptions = {}) =>
-    apiFetchV2(endpoint, {
-      ...options,
-      method: "PATCH",
-      body,
-    }),
+    const res = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      headers: header,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      cache: "no-store",
+    });
 
-  delete:async (endpoint: string, options: ApiFetchOptions = {}) =>
-    apiFetchV2(endpoint, {
-      ...options,
-      method: "DELETE",
-    }),
-};
+    const text = await res.text();
+    const parsed: unknown = text ? JSON.parse(text) : undefined;
+
+    if (!res.ok) {
+      return {
+        success: false,
+        status: res.status,
+        error: messageFrom(parsed) ?? `HTTP ${res.status}`,
+        details: parsed,
+      };
+    }
+    return { success: true, status: res.status, data: parsed as T };
+  } catch {
+    return {
+      success: false,
+      status: 0,
+      error: "تعذّر الاتصال بالخادم أو أن الاستجابة غير صالحة",
+    };
+  }
+}

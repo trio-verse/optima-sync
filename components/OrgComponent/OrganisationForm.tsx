@@ -9,7 +9,7 @@ interface OrgFormPops{
   onImageUpload:(logo:string)=> void,
   isEditing :boolean,
   loading :boolean,
-  variant :string,
+  variant? :string,
 }
 export default function OrganisationForm({
   initialValues,

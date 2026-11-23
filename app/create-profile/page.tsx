@@ -1,27 +1,31 @@
 "use client";
 
-import { useState ,use} from "react";
+import { useState, use } from "react";
 import { useRouter } from "next/navigation";
-import OrganisationForm from "@/components/OrganisationForm";
-import {
-  createOrganisationProfile,
-} from "@/actions/createNewOrganisation";
+import OrganisationForm from "@/components/OrgComponent/OrganisationForm";
+import { createOrganisationProfile } from "@/actions/createNewOrganisation";
+import { OrganizationType } from "@/types";
 
-
-export default function CreateOrganisationPage({params}) {
+export default function CreateOrganisationPage({
+  params,
+}: {
+  params: Promise<{ orgId: string }>;
+}) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-    const resolvedParams = params ? use(params) : null;
-    const orgId = resolvedParams?.OrgId ;
-  const handleCreateOrganisation = async (formDataPayload) => {
+  const resolvedParams = params ? use(params) : null;
+  const orgId = resolvedParams?.orgId;
+  const handleCreateOrganisation = async (
+    formDataPayload: OrganizationType,
+  ) => {
     setLoading(true);
     setError("");
     setSuccess("");
 
     const result = await createOrganisationProfile(formDataPayload);
-  if (result?.success) {
+    if (result?.success) {
       setSuccess("Organisation created successfully!");
 
       // 👈 تعديل: استخدام التوجيه بالـ redirectUrl المرتجع من الـ Action
@@ -52,8 +56,10 @@ export default function CreateOrganisationPage({params}) {
         </div>
       )}
 
-      <OrganisationForm 
+      <OrganisationForm
         onSubmit={handleCreateOrganisation}
+        onImageUpload={() => {}}
+        
         isEditing={false}
         loading={loading}
       />

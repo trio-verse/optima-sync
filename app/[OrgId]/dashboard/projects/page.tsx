@@ -1,5 +1,5 @@
 "use client";
-import ProjectsTable from "@/components/projects/ProjectTableRow";
+import ProjectsTable from "@/components/ProjectsComponent/ProjectTableRow";
 import React, { useState, useEffect, use } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -13,13 +13,17 @@ import {
   buildQuerySearchParams,
 } from "@/lib/utils/queryBuilderSerializer";
 
-import ProjectQueryBuilder from "@/components/projects/query-builder/ProjectQueryBuilder";
-import ProjectAnalyticsDashboard from "@/components/projects/query-builder/ProjectAnalyticsDashboard";
-import ProjectQueryResultsTable from "@/components/projects/query-builder/ProjectQueryResultsTable";
- 
-export default function ProjectsPage({ params }) {
+import ProjectQueryBuilder from "@/components/ProjectsComponent/query-builder/ProjectQueryBuilder";
+import ProjectAnalyticsDashboard from "@/components/ProjectsComponent/query-builder/ProjectAnalyticsDashboard";
+import ProjectQueryResultsTable from "@/components/ProjectsComponent/query-builder/ProjectQueryResultsTable";
+
+export default function ProjectsPage({
+  params,
+}: {
+  params: Promise<{ orgId: string }>;
+}) {
   const resolvedParams = use(params);
-  const orgId = resolvedParams.OrgId;
+  const orgId = resolvedParams.orgId;
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -34,7 +38,8 @@ export default function ProjectsPage({ params }) {
   const [isLoading, setIsLoading] = useState(false);
 
   // Restore rules & logic from URL
-  const { rules: initialRules, logic: initialLogic } = parseQueryParamsToRules(searchParams);
+  const { rules: initialRules, logic: initialLogic } =
+    parseQueryParamsToRules(searchParams);
 
   // Load Structure once
   useEffect(() => {
@@ -58,7 +63,7 @@ export default function ProjectsPage({ params }) {
     const payload = serializeQueryPayload(rules, logic);
 
     const [queryRes, analyticsRes] = await Promise.all([
-      executeProjectQuery(orgId, payload, page),
+      executeProjectQuery(orgId, payload),
       getProjectAnalytics(orgId, payload),
     ]);
 
@@ -74,7 +79,9 @@ export default function ProjectsPage({ params }) {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-zinc-900">Projects</h1>
-          <p className="text-sm text-zinc-500">Manage and analyze organization projects</p>
+          <p className="text-sm text-zinc-500">
+            Manage and analyze organization projects
+          </p>
         </div>
 
         {/* Navigation Tabs */}
@@ -101,7 +108,7 @@ export default function ProjectsPage({ params }) {
           </button>
         </div>
       </div>
-       {/* Tab 1*/}
+      {/* Tab 1*/}
       {activeTab === "all_projects" && (
         <div>
           <ProjectsTable orgId={orgId} />
@@ -118,12 +125,17 @@ export default function ProjectsPage({ params }) {
             initialLogic={initialLogic}
           />
 
-          <ProjectAnalyticsDashboard analytics={analytics} isLoading={isLoading} />
+          <ProjectAnalyticsDashboard
+            analytics={analytics}
+            isLoading={isLoading}
+          />
 
           <ProjectQueryResultsTable
             projects={queryResults?.data}
             meta={queryResults?.meta}
-            onPageChange={(page) => handleApplyQuery(initialRules, initialLogic, page)}
+            onPageChange={(page) =>
+              handleApplyQuery(initialRules, initialLogic, page)
+            }
             isLoading={isLoading}
           />
         </div>

@@ -1,6 +1,6 @@
 import { getMyOrganisations } from "@/actions/getMyOrgs";
-import OrganisationsList from "@/components/OrganisationsList";
-import WelcomeNoOrg from "@/components/WelcomeNoOrg";
+import OrganisationsList from "@/components/OrgComponent/OrganisationsList";
+import WelcomeNoOrg from "@/components/OrgComponent/WelcomeNoOrg";
 
 export default async function OrganisationsPage() {
   const result = await getMyOrganisations();
