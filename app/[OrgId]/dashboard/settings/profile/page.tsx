@@ -3,7 +3,7 @@
 import { use, useState } from "react";
 import useOrganizatoinStore from "@/hooks/OrganizationState/useOrganization";
 import { OrganizationRequest } from "@/types";
-import LogoUploader from "@/components/LogoUploader";
+import LogoUploader from "@/components/OrgComponent/LogoUploader";
 import OrgForm from "@/components/OrgForm";
 
 interface EditProfilePageProps {

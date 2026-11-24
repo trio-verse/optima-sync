@@ -1,5 +1,5 @@
 import React, { use, Suspense } from "react";
-import PdfPage from "../../../../../../components/PdfPage";
+import PdfPage from "@/components/ProjectsComponent/PdfPage";
 
 export default function Page({
   params,

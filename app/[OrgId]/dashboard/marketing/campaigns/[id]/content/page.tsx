@@ -1,4 +1,4 @@
-import ContentForm from "@/components/campaigns/[id]/ContentForm";
+import ContentForm from "@/components/CampaignComponent/ContentForm";
 import { getCampaignContents } from "@/actions/CampaignsActions/campaignDetails";
 
 interface ContentPageProps {

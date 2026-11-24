@@ -1,4 +1,5 @@
 //types/api.ts
+
 export interface PaginationMeta {
   current_page?: number;
   last_page?: number;
@@ -10,6 +11,7 @@ export interface PaginationMeta {
   prev_page?: string | null;
   path?: string;
 }
+
 export interface ApiResponse<T> {
   success: boolean;
   message?: string;

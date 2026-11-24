@@ -1,16 +1,17 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import LogoUploader from "@/components/LogoUploader";
+import LogoUploader from "@/components/OrgComponent/LogoUploader";
 import { uploadInitialLogo } from "@/actions/OrganizationActions/organizationActions";
 import { use } from "react";
-interface UploadLogoPageProps {
-  params: Promise<{ OrgId: string }>;
-}
-export default function UploadLogoPage({ params }: UploadLogoPageProps) {
+export default function UploadLogoPage({
+  params,
+}: {
+  params: Promise<{ orgId: string }>;
+}) {
   const router = useRouter();
   const resolvedParams = params ? use(params) : null;
-  const orgId = resolvedParams?.OrgId;
+  const orgId = resolvedParams?.orgId;
   const handleUpload = async (file) => {
     const res = await uploadInitialLogo(file, orgId);
     if (res?.success) {

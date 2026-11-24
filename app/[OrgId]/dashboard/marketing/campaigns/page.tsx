@@ -1,6 +1,6 @@
 // marketing/campaign/page.jsx
 import { getEffectiveCampaigns } from "@/actions/CampaignsActions/campaigns";
-import CampaignsTable from "@/components/campaigns/CampaignsTable";
+import CampaignsTable from "@/components/CampaignComponent/CampaignsTable";
 
 interface CampaignsPageProps {
   params: Promise<{ OrgId: string }>;

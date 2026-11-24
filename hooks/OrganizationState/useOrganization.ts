@@ -36,10 +36,7 @@ export default function useOrganizatoinStore(orgId: string) {
       return response.data;
     },
     onSuccess: (createdOrganization: Organization) => {
-      queryClient.setQueryData<Organization>(
-        queryKey,
-        createdOrganization,
-      );
+      queryClient.setQueryData<Organization>(queryKey, createdOrganization);
     },
     onError: (error) => {
       console.log(error);
@@ -55,10 +52,7 @@ export default function useOrganizatoinStore(orgId: string) {
       return response.data;
     },
     onSuccess: (updatedOrganization: Organization) => {
-      queryClient.setQueryData<Organization>(
-        queryKey,
-        updatedOrganization,
-      );
+      queryClient.setQueryData<Organization>(queryKey, updatedOrganization);
     },
 
     onError: (error) => {
@@ -93,7 +87,7 @@ export default function useOrganizatoinStore(orgId: string) {
     isLoading: organizationQuery.isLoading,
     isError: organizationQuery.isError,
     error: organizationQuery.error?.message,
-  createOrganizationAsync: createOrganizationMutation.mutateAsync,
+    createOrganizationAsync: createOrganizationMutation.mutateAsync,
     isAdding: createOrganizationMutation.isPending,
     submitted: createOrganizationMutation.isSuccess,
     updateOrganization: updateOrganizationMutation.mutate,
@@ -101,7 +95,7 @@ export default function useOrganizatoinStore(orgId: string) {
     updateError: updateOrganizationMutation.error?.message,
     uploadLogo: uploadLogoMutation.mutate,
     updateOrganizationAsync: updateOrganizationMutation.mutateAsync,
-uploadLogoAsync: uploadLogoMutation.mutateAsync,
+    uploadLogoAsync: uploadLogoMutation.mutateAsync,
     isUploadingLogo: uploadLogoMutation.isPending,
     uploadLogoError: uploadLogoMutation.error?.message,
   };
