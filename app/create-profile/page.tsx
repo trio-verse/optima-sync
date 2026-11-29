@@ -3,8 +3,9 @@
 import { useState, use } from "react";
 import { useRouter } from "next/navigation";
 import OrganisationForm from "@/components/OrgComponent/OrganisationForm";
-import { createOrganisationProfile } from "@/actions/createNewOrganisation";
-import { OrganizationType } from "@/types";
+// import { createOrganisationProfile } from "@/actions/OrganizationActions/createNewOrganisation";
+import { Organization } from "@/types/organization";
+
 
 export default function CreateOrganisationPage({
   params,
@@ -18,7 +19,7 @@ export default function CreateOrganisationPage({
   const resolvedParams = params ? use(params) : null;
   const orgId = resolvedParams?.orgId;
   const handleCreateOrganisation = async (
-    formDataPayload: OrganizationType,
+    formDataPayload: Organization,
   ) => {
     setLoading(true);
     setError("");
