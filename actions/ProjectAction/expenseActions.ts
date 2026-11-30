@@ -1,149 +1,76 @@
 "use server";
 
-import { api } from "@/lib/api/client";
-import { cookies } from "next/headers";
 import type {
-    ProjectCost,
-    CreateCostInput,
-    UpdateCostInput
+  ProjectCost,
+  CreateCostInput,
+  UpdateCostInput,
 } from "@/types/project";
+import { http } from "@/lib/api/clientV2";
+import type { ApiResponse } from "@/lib/api/api-response";
 
-export async function createProjectCost(projectId:number, orgId:string, costData: CreateCostInput): Promise<{ success: boolean; message?: string; data?: ProjectCost }> {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("token")?.value;
-
-    if (!token) {
-        return { success: false, message: "Unauthorized" };
-    }
-
-    if (!orgId) {
-        return { success: false, message: "Organization ID is missing." };
-    }
-
-    try {
-
-
-        const response = await api.post(
-            `projects/${projectId}/costs`,
-            {
-                name: costData.name,
-                description: costData.description,
-                quantity: Number(costData.quantity) || 1,
-                amount: Number(costData.amount),
-            },
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    "X-Organization-Id": orgId,
-                },
-            }
-        );
-
-        return response.data;
-    } catch (error) {
-        console.error("Error creating project cost:", error?.response?.data || error.message);
-        throw error?.response?.data || error;
-    }
+function insureOrgId(orgId: string) {
+  if (!orgId) {
+    return {
+      success: false,
+      status: 400,
+      error: "Organaization id is mising",
+    };
+  }
+}
+export async function createProjectCost(
+  projectId: number,
+  orgId: string,
+  costData: CreateCostInput,
+): Promise<ApiResponse<ProjectCost>> {
+  const invalidOrg = insureOrgId(orgId);
+  if (!invalidOrg) return insureOrgId(orgId);
+  return http<ProjectCost>(`projects/${projectId}/costs`, {
+    method: "POST",
+    headers: { "X-Organization-ID": orgId },
+    body: costData,
+  });
 }
 
 
-export async function updateProjectCost(projectId:number, costId:number, orgId:string, costData: UpdateCostInput): Promise<{ success: boolean; message?: string; data?: ProjectCost }> {
-      const cookieStore = await cookies();
-    const token = cookieStore.get("token")?.value;
+export async function updateProjectCost(
+  projectId: number,
+  costId: number,
+  orgId: string,
+  costData: UpdateCostInput,
+): Promise<ApiResponse<ProjectCost>> {
+  const invalidOrg = insureOrgId(orgId);
+  if (!invalidOrg) return insureOrgId(orgId);
+  return http<ProjectCost>(`projects/${projectId}/costs/${costId}`, {
+    method: "PATCH",
+    headers: { "X-Organization-ID": orgId },
+    body: costData,
+  });
+}
 
-    if (!token) {
-        return { success: false, message: "Unauthorized" };
-    }
-
-    if (!orgId) {
-        return { success: false, message: "Organization ID is missing." };
-    }
-
-    try {
-
-
-        const response = await api.patch(
-            `projects/${projectId}/costs/${costId}`,
-            {
-                name: costData.name,
-                description: costData.description,
-                quantity: Number(costData.quantity) || 1,
-                amount: Number(costData.amount),
-            },
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    "X-Organization-Id": orgId,
-                },
-            }
-        );
-
-        return response.data;
-    } catch (error) {
-        console.error("Error updating project cost:", error?.response?.data || error.message);
-        throw error?.response?.data || error;
-    }
+export async function deleteProjectCost(
+  projectId: number,
+  costId: number,
+  orgId: string,
+): Promise<ApiResponse<void>> {
+    const invalidOrg = insureOrgId(orgId);
+  if (!invalidOrg) return insureOrgId(orgId);
+  return http<void>(`projects/${projectId}/costs/${costId}`, {
+    method: "DELETE",
+    headers: { "X-Organization-Id": orgId },
+  });
 }
 
 
-export async function deleteProjectCost(projectId:number, costId:number, orgId:string): Promise<{ success: boolean; message?: string }> {
-      const cookieStore = await cookies();
-    const token = cookieStore.get("token")?.value;
-
-    if (!token) {
-        return { success: false, message: "Unauthorized" };
-    }
-
-    if (!orgId) {
-        return { success: false, message: "Organization ID is missing." };
-    }
-
-    try {
-
-
-        const response = await api.delete(
-            `projects/${projectId}/costs/${costId}`,
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    "X-Organization-Id": orgId,
-                },
-            }
-        );
-
-        return response.data;
-    } catch (error) {
-        console.error("Error deleting project cost:", error?.response?.data || error.message);
-        throw error?.response?.data || error;
-    }
-}
-export async function getProjectCosts(projectId:number, orgId:string): Promise<{ success: boolean; message?: string; data?: ProjectCost[] }> {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("token")?.value;
-
-    if (!token) {
-        return { success: false, message: "Unauthorized" };
-    }
-
-    if (!orgId) {
-        return { success: false, message: "Organization ID is missing." };
-    }
-
-    try {
-
-        const response = await api.get(
-            `projects/${projectId}/costs`,
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    "X-Organization-Id": orgId,
-                },
-            }
-        );
-
-        return response.data; // المرجّع سيكون { success: true, message: "...", data: [...] }
-    } catch (error) {
-        console.error("Error fetching project costs:", error?.response?.data || error.message);
-        throw error?.response?.data || error;
-    }
+export async function getProjectCosts(
+  projectId: number,
+  orgId: string,
+): Promise<ApiResponse<ProjectCost[]>> {
+    const invalidOrg = insureOrgId(orgId);
+  if (!invalidOrg) return insureOrgId(orgId);
+  return http<ProjectCost[]>(`projects/${projectId}/costs`, {
+    method: "GET",
+    headers: {
+      "X-Organaization-ID": orgId,
+    },
+  });
 }

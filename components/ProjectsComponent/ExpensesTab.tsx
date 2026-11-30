@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import {
   Plus,
   Edit3,
@@ -12,11 +11,11 @@ import {
   Loader2,
 } from "lucide-react";
 import {
-  createProjectCost,
-  updateProjectCost,
-  deleteProjectCost,
-  getProjectCosts,
-} from "@/actions/ProjectAction/expenseActions";
+  useProjectCosts,
+  useCreateProjectCost,
+  useUpdateProjectCost,
+  useDeleteProjectCost,
+} from "@/hooks/ProjectState/useProjectCostState";
 
 export default function ExpensesTab({
   projectId,
@@ -25,7 +24,19 @@ export default function ExpensesTab({
   activeVersionObj,
   isEditingAllowed,
 }) {
-  const router = useRouter();
+  const numberProjectId = Number(projectId);
+
+  const {
+    data: fetchedCosts,
+    isPending: isInitialLoading,
+    isFetching: isFetchingCosts,
+  } = useProjectCosts(orgId, numberProjectId);
+
+  const createCostMutation = useCreateProjectCost(orgId, numberProjectId);
+  const updateCostMutation = useUpdateProjectCost(orgId, numberProjectId);
+  const deleteCostMutation = useDeleteProjectCost(orgId, numberProjectId);
+
+  const costsList = fetchedCosts ?? costs;
 
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [costToDelete, setCostToDelete] = useState(null);
@@ -36,27 +47,11 @@ export default function ExpensesTab({
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
   const [quantity, setQuantity] = useState(1);
-  const [loading, setLoading] = useState(false);
-  const [costsList, setCostsList] = useState(costs);
-  const [fetching, setFetching] = useState(false);
 
-  useEffect(() => {
-    setCostsList(costs);
-  }, [costs]);
+  const isSaving =
+    createCostMutation.isPending || updateCostMutation.isPending;
+  const isDeleting = deleteCostMutation.isPending;
 
-  const fetchCosts = async () => {
-    setFetching(true);
-    try {
-      const res = await getProjectCosts(projectId, orgId);
-      if (res?.success) {
-        setCostsList(res.data);
-      }
-    } catch (error) {
-      console.error("Failed to load costs", error);
-    } finally {
-      setFetching(false);
-    }
-  };
   const handleOpenAddModal = () => {
     setEditingCostId(null);
     setName("");
@@ -75,46 +70,58 @@ export default function ExpensesTab({
     setIsFormModalOpen(true);
   };
 
-  const onSubmitForm = async (e) => {
+  const onSubmitForm = (e) => {
     e.preventDefault();
-    setLoading(true);
 
-    try {
-      const payload = {
-        name,
-        description,
-        amount: Number(amount),
-        quantity: Number(quantity),
-      };
+    const payload = {
+      name,
+      description,
+      amount: Number(amount),
+      quantity: Number(quantity),
+    };
 
-      if (editingCostId) {
-        await updateProjectCost(projectId, editingCostId, orgId, payload);
-      } else {
-        await createProjectCost(projectId, orgId, payload);
-      }
-
-      setIsFormModalOpen(false);
-      await fetchCosts();
-    } catch (error) {
-      alert(error?.message || "Something went wrong while saving cost.");
-    } finally {
-      setLoading(false);
+    if (editingCostId) {
+      updateCostMutation.mutate(
+        {
+          costId: Number(editingCostId),
+          input: payload,
+        },
+        {
+          onSuccess: () => {
+            setIsFormModalOpen(false);
+            setEditingCostId(null);
+          },
+          onError: (error) => {
+            alert(
+              error?.message || "Something went wrong while updating cost.",
+            );
+          },
+        },
+      );
+    } else {
+      createCostMutation.mutate(payload, {
+        onSuccess: () => {
+          setIsFormModalOpen(false);
+          setEditingCostId(null);
+        },
+        onError: (error) => {
+          alert(error?.message || "Something went wrong while adding cost.");
+        },
+      });
     }
   };
 
-  const handleDeleteCost = async () => {
+  const handleDeleteCost = () => {
     if (!costToDelete) return;
-    setLoading(true);
 
-    try {
-      await deleteProjectCost(projectId, costToDelete.id, orgId);
-      setCostToDelete(null);
-      await fetchCosts();
-    } catch (error) {
-      alert(error?.message || "Failed to delete cost item.");
-    } finally {
-      setLoading(false);
-    }
+    deleteCostMutation.mutate(Number(costToDelete.id), {
+      onSuccess: () => {
+        setCostToDelete(null);
+      },
+      onError: (error) => {
+        alert(error?.message || "Failed to delete cost item.");
+      },
+    });
   };
 
   return (
@@ -136,8 +143,9 @@ export default function ExpensesTab({
         </div>
         {isEditingAllowed && (
           <button
+            type="button"
             onClick={handleOpenAddModal}
-            className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-sm shrink-0"
+            className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-sm shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Add Cost Item
@@ -146,13 +154,14 @@ export default function ExpensesTab({
       </div>
 
       {/* Main Content Area */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden p-3 sm:p-4">
-        {fetching && (
+      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden p-3 sm:p-4 relative">
+        {(isFetchingCosts || isInitialLoading) && (
           <div className="absolute inset-0 bg-white/60 backdrop-blur-[1px] z-20 flex items-center justify-center gap-2 text-slate-600 text-xs font-medium">
             <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
             <span>Updating costs...</span>
           </div>
         )}
+
         {/* 1. Mobile Cards View */}
         <div className="block md:hidden space-y-3">
           {costsList.length === 0 ? (
@@ -187,15 +196,17 @@ export default function ExpensesTab({
                 {isEditingAllowed && (
                   <div className="flex justify-end gap-2 pt-2 border-t border-slate-200/50">
                     <button
+                      type="button"
                       onClick={() => handleOpenEditModal(item)}
-                      className="px-3 py-1 bg-white border border-slate-200 rounded-lg text-slate-600 text-xs font-medium flex items-center gap-1 shadow-sm active:bg-slate-100"
+                      className="px-3 py-1 bg-white border border-slate-200 rounded-lg text-slate-600 text-xs font-medium flex items-center gap-1 shadow-sm active:bg-slate-100 cursor-pointer"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       Edit
                     </button>
                     <button
+                      type="button"
                       onClick={() => setCostToDelete(item)}
-                      className="px-3 py-1 bg-white border border-red-200 text-red-600 rounded-lg text-xs font-medium flex items-center gap-1 shadow-sm active:bg-red-50"
+                      className="px-3 py-1 bg-white border border-red-200 text-red-600 rounded-lg text-xs font-medium flex items-center gap-1 shadow-sm active:bg-red-50 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Delete
@@ -256,14 +267,16 @@ export default function ExpensesTab({
                       <td className="py-3 px-4 text-right">
                         <div className="flex justify-end gap-1">
                           <button
+                            type="button"
                             onClick={() => handleOpenEditModal(item)}
-                            className="p-1.5 text-slate-400 hover:text-blue-600 rounded-lg hover:bg-slate-100 transition"
+                            className="p-1.5 text-slate-400 hover:text-blue-600 rounded-lg hover:bg-slate-100 transition cursor-pointer"
                           >
                             <Edit3 className="w-4 h-4" />
                           </button>
                           <button
+                            type="button"
                             onClick={() => setCostToDelete(item)}
-                            className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-slate-100 transition"
+                            className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-slate-100 transition cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -298,8 +311,9 @@ export default function ExpensesTab({
                 </h3>
               </div>
               <button
+                type="button"
                 onClick={() => setIsFormModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg"
+                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -378,16 +392,16 @@ export default function ExpensesTab({
                 <button
                   type="button"
                   onClick={() => setIsFormModalOpen(false)}
-                  className="w-1/2 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition"
+                  className="w-1/2 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={loading}
-                  className="w-1/2 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition flex items-center justify-center gap-2"
+                  disabled={isSaving}
+                  className="w-1/2 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {isSaving && <Loader2 className="w-4 h-4 animate-spin" />}
                   {editingCostId ? "Update Cost" : "Add Cost"}
                 </button>
               </div>
@@ -425,17 +439,19 @@ export default function ExpensesTab({
 
             <div className="flex gap-2 pt-2">
               <button
+                type="button"
                 onClick={() => setCostToDelete(null)}
-                className="w-1/2 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition"
+                className="w-1/2 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition cursor-pointer"
               >
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={handleDeleteCost}
-                disabled={loading}
-                className="w-1/2 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-2"
+                disabled={isDeleting}
+                className="w-1/2 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-2 cursor-pointer"
               >
-                {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                {isDeleting && <Loader2 className="w-4 h-4 animate-spin" />}
                 Confirm Delete
               </button>
             </div>
