@@ -235,30 +235,29 @@ const addClientMutation = useMutation<any, Error, any>({
     setIsDeleteModalOpen(true);
   };
 
-  const handleDeleteProject = async (
-    e: React.SyntheticEvent | React.MouseEvent,
-  ) => {
-    e.preventDefault();
-    if (!deletingProject) return;
+const handleDeleteProject = (e: React.SyntheticEvent | React.MouseEvent) => {
+  e.preventDefault();
+  if (!deletingProject) return;
 
-    const targetName =
-      deletingProject.current_version?.title || deletingProject.title || "";
-    if (deleteConfirmationName !== targetName) return;
+  const targetName =
+    deletingProject.current_version?.title || deletingProject.title || "";
+  if (deleteConfirmationName !== targetName) return;
 
-    setDeleting(true);
-    setDeleteError("");
+  setDeleteError("");
 
-    try {
-      await deleteProjectMutation.mutateAsync(String(deletingProject.id));
+  deleteProjectMutation.mutate(String(deletingProject.id), {
+    onSuccess: () => {
       setIsDeleteModalOpen(false);
       setDeletingProject(null);
       setDeleteConfirmationName("");
-    } catch (err: any) {
+    },
+    onError: (err: any) => {
       setDeleteError(
         err?.message || "An error occurred while deleting the project",
       );
-    }
-  };
+    },
+  });
+};
 
   const resetProjectForm = () => {
     setNewProjectForm({
@@ -280,54 +279,63 @@ const addClientMutation = useMutation<any, Error, any>({
     });
   };
 
-  const handleSaveNewProject = async (
-    e: React.SyntheticEvent<HTMLFormElement>,
-  ) => {
-    e.preventDefault();
-    setCreateError("");
+const handleSaveNewProject = (e: React.SyntheticEvent<HTMLFormElement>) => {
+  e.preventDefault();
+  setCreateError("");
 
-    const formData: any = {
-      title: newProjectForm.title,
-      description: newProjectForm.description,
-      status: newProjectForm.status,
-      startDate: newProjectForm.startDate,
-      start_date: newProjectForm.startDate,
-      endDate: newProjectForm.endDate,
-      end_date: newProjectForm.endDate,
-      duration: newProjectForm.duration,
-      subTotal: newProjectForm.subTotal,
-      sub_total: parseFloat(newProjectForm.subTotal) || 0,
-      profitPercentage: newProjectForm.profitPercentage,
-      profit_percentage: parseFloat(newProjectForm.profitPercentage) || 0,
-      totalAmount: calculatedTotal,
-      total_amount: parseFloat(calculatedTotal) || 0,
-      clientId: newProjectForm.clientId,
-      client_id: newProjectForm.clientId,
-      clientName: newProjectForm.clientName,
-      clientEmail: newProjectForm.clientEmail,
-      discount: parseFloat(newProjectForm.discount) || 0,
-      valid_until_days: parseInt(newProjectForm.validUntilDays) || 30,
-      payment_terms: newProjectForm.paymentTerms,
-    };
-
-    try {
-      if (editingProject) {
-        await updateProjectMutation.mutateAsync({
-          projectId: String(editingProject.id),
-          input: formData as UpdateProjectInput,
-        });
-        setIsCreateModalOpen(false);
-        setEditingProject(null);
-        resetProjectForm();
-      } else {
-        await createProjectMutation.mutateAsync(formData as CreateProjectInput);
-        setIsCreateModalOpen(false);
-        resetProjectForm();
-      }
-    } catch (err: any) {
-      setCreateError(err?.message || "Failed to save project");
-    }
+  const formData: any = {
+    title: newProjectForm.title,
+    description: newProjectForm.description,
+    status: newProjectForm.status,
+    startDate: newProjectForm.startDate,
+    start_date: newProjectForm.startDate,
+    endDate: newProjectForm.endDate,
+    end_date: newProjectForm.endDate,
+    duration: newProjectForm.duration,
+    subTotal: newProjectForm.subTotal,
+    sub_total: parseFloat(newProjectForm.subTotal) || 0,
+    profitPercentage: newProjectForm.profitPercentage,
+    profit_percentage: parseFloat(newProjectForm.profitPercentage) || 0,
+    totalAmount: calculatedTotal,
+    total_amount: parseFloat(calculatedTotal) || 0,
+    clientId: newProjectForm.clientId,
+    client_id: newProjectForm.clientId,
+    clientName: newProjectForm.clientName,
+    clientEmail: newProjectForm.clientEmail,
+    discount: parseFloat(newProjectForm.discount) || 0,
+    valid_until_days: parseInt(newProjectForm.validUntilDays) || 30,
+    payment_terms: newProjectForm.paymentTerms,
   };
+
+  if (editingProject) {
+    updateProjectMutation.mutate(
+      {
+        projectId: String(editingProject.id),
+        input: formData as UpdateProjectInput,
+      },
+      {
+        onSuccess: () => {
+          setIsCreateModalOpen(false);
+          setEditingProject(null);
+          resetProjectForm();
+        },
+        onError: (err: any) => {
+          setCreateError(err?.message || "Failed to update project");
+        },
+      },
+    );
+  } else {
+    createProjectMutation.mutate(formData as CreateProjectInput, {
+      onSuccess: () => {
+        setIsCreateModalOpen(false);
+        resetProjectForm();
+      },
+      onError: (err: any) => {
+        setCreateError(err?.message || "Failed to create project");
+      },
+    });
+  }
+};
 
   const isSavingProject =
     createProjectMutation.isPending || updateProjectMutation.isPending;

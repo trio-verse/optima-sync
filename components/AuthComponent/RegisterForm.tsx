@@ -1,15 +1,9 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-<<<<<<< HEAD:components/registerForm.jsx
 import sendOtpToEmail from "@/actions/AuthActions/registerUser";
 import { VerifyOtp } from "@/actions/AuthActions/registerUser";
 import { AnimatePresence, motion, Reorder } from "framer-motion";
-=======
-import sendOtpToEmail from "@/actions/registerUser";
-import { VerifyOtp } from "@/actions/registerUser";
-import { AnimatePresence, easeInOut, motion, Reorder } from "framer-motion";
->>>>>>> refactor-comp:components/AuthComponent/RegisterForm.tsx
 import EmailStep from "./EmailStep";
 import OtpStep from "./OtpStep";
 
@@ -59,7 +53,7 @@ export default function RegisterForm() {
     initial: { opacity: 0, x: 20 },
     animate: { opacity: 1, x: 0 },
     exit: { opacity: 0, x: -20 },
-    transition: { duration: 0.5, ease:easeInOut },
+    transition: { duration: 0.5, ease:"easeInOut" },
   };
 
   const handleOtpSubmit = async (e) => {

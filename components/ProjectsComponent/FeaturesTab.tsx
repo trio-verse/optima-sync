@@ -17,7 +17,7 @@ import {
   useUpdateProjectFeature,
   useDeleteProjectFeature,
   useUpdateProjectFeatureStatus,
-} from "@/hooks/ProjectState/useProjectFeatureState"; 
+} from "@/hooks/ProjectState/useProjectFeatureState";
 import type {
   ProjectFeature,
   ProjectVersion,
@@ -40,18 +40,9 @@ export default function FeaturesTab({
     isFetching: isFetchingFeatures,
   } = useProjectFeatures(orgId, numberProjectId);
 
-  const createFeatureMutation = useCreateProjectFeature(
-    orgId,
-    numberProjectId,
-  );
-  const updateFeatureMutation = useUpdateProjectFeature(
-    orgId,
-    numberProjectId,
-  );
-  const deleteFeatureMutation = useDeleteProjectFeature(
-    orgId,
-    numberProjectId,
-  );
+  const createFeatureMutation = useCreateProjectFeature(orgId, numberProjectId);
+  const updateFeatureMutation = useUpdateProjectFeature(orgId, numberProjectId);
+  const deleteFeatureMutation = useDeleteProjectFeature(orgId, numberProjectId);
   const updateStatusMutation = useUpdateProjectFeatureStatus(
     orgId,
     numberProjectId,
@@ -109,64 +100,83 @@ export default function FeaturesTab({
     setIsFormModalOpen(true);
   };
 
-  const handleSubmitForm = async (e: React.SyntheticEvent) => {
-    e.preventDefault();
+const handleSubmitForm = (e: React.SyntheticEvent) => {
+  e.preventDefault();
 
-    const payload = {
-      name: featureName,
-      description: featureDesc,
-      status: featureStatus,
-      project_version_id: activeVersionObj?.id,
-    };
-
-    try {
-      if (editingFeature) {
-         updateFeatureMutation.mutate({
-          featureId: Number(editingFeature.id),
-          input: payload,
-        });
-      } else {
-         createFeatureMutation.mutate(payload);
-      }
-
-      setIsFormModalOpen(false);
-      setEditingFeature(null);
-      router.refresh();
-    } catch (err: any) {
-      console.error("Error saving feature:", err);
-      alert(err?.message || "An error occurred while saving the feature.");
-    }
+  const payload = {
+    name: featureName,
+    description: featureDesc,
+    status: featureStatus,
+    project_version_id: activeVersionObj?.id,
   };
 
-  const handleInlineStatusChange = async (
-    featureId: number,
-    newStatus: FeatureStatus,
-  ) => {
-    try {
-       updateStatusMutation.mutate({
-        featureId: Number(featureId),
-        status: newStatus,
-      });
+  if (editingFeature) {
+    updateFeatureMutation.mutate(
+      {
+        featureId: Number(editingFeature.id),
+        input: payload,
+      },
+      {
+        onSuccess: () => {
+          setIsFormModalOpen(false);
+          setEditingFeature(null);
+          router.refresh();
+        },
+        onError: (err: any) => {
+          console.error("Error updating feature:", err);
+          alert(err?.message || "An error occurred while updating the feature.");
+        },
+      },
+    );
+  } else {
+    createFeatureMutation.mutate(payload, {
+      onSuccess: () => {
+        setIsFormModalOpen(false);
+        router.refresh();
+      },
+      onError: (err: any) => {
+        console.error("Error saving feature:", err);
+        alert(err?.message || "An error occurred while saving the feature.");
+      },
+    });
+  }
+};
 
-      router.refresh();
-    } catch (err: any) {
-      console.error("Error updating status:", err);
-      alert(err?.message || "Failed to update status.");
-    }
-  };
+const handleInlineStatusChange = (
+  featureId: number,
+  newStatus: FeatureStatus,
+) => {
+  updateStatusMutation.mutate(
+    {
+      featureId: Number(featureId),
+      status: newStatus,
+    },
+    {
+      onSuccess: () => {
+        router.refresh();
+      },
+      onError: (err: any) => {
+        console.error("Error updating status:", err);
+        alert(err?.message || "Failed to update status.");
+      },
+    },
+  );
+};
 
-  const handleDeleteConfirm = async () => {
-    if (!featureToDelete) return;
+const handleDeleteConfirm = () => {
+  if (!featureToDelete) return;
 
-    try {
-       deleteFeatureMutation.mutate(Number(featureToDelete.id));
+  deleteFeatureMutation.mutate(Number(featureToDelete.id), {
+    onSuccess: () => {
       setFeatureToDelete(null);
       router.refresh();
-    } catch (err: any) {
+    },
+    onError: (err: any) => {
       console.error("Error deleting feature:", err);
       alert(err?.message || "An error occurred while deleting the feature.");
-    }
-  };
+    },
+  });
+};
 
   return (
     <div className="space-y-4 w-full">
@@ -226,7 +236,7 @@ export default function FeaturesTab({
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-1">
                     <h4 className="font-bold text-slate-800 text-sm">
-                      {ft.name }
+                      {ft.name}
                     </h4>
                     <p className="text-xs text-slate-500 leading-relaxed">
                       {ft.description || "No description provided."}
@@ -314,7 +324,7 @@ export default function FeaturesTab({
                   <tr key={ft.id || idx} className="hover:bg-slate-50/50">
                     <td className="py-3 px-4 text-slate-400">{idx + 1}</td>
                     <td className="py-3 px-4 font-bold text-slate-800">
-                      {ft.name }
+                      {ft.name}
                     </td>
                     <td className="py-3 px-4 text-slate-500">
                       {ft.description || "-"}
@@ -498,7 +508,7 @@ export default function FeaturesTab({
               <p className="text-xs text-slate-500 mt-1">
                 Are you sure you want to remove{" "}
                 <span className="font-semibold text-slate-800">
-                  {featureToDelete.name }
+                  {featureToDelete.name}
                 </span>
                 ?
               </p>

@@ -15,11 +15,11 @@ import {
   Link as LinkIcon,
 } from "lucide-react";
 import {
-  getProjectMeetings,
-  createProjectMeeting,
-  updateProjectMeeting,
-  deleteProjectMeeting,
-} from "@/actions/ProjectAction/meetingActions";
+  useProjectMeetings,
+  useCreateProjectMeeting,
+  useDeleteProjectMeeting,
+  useUpdateProjectMeeting,
+} from "@/hooks/ProjectState/useProjectMeetingState";
 import type {
   ProjectMeeting,
   ProjectVersion,
@@ -34,41 +34,30 @@ export default function MeetingsTab({
 }) {
   const router = useRouter();
 
-  const [meetingsList, setMeetingsList] = useState(initialMeetings);
-  const [isLoadingData, setIsLoadingData] = useState(false);
-
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [editingMeeting, setEditingMeeting] = useState(null);
   const [meetingToDelete, setMeetingToDelete] = useState(null);
-
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
-
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [meetingUrl, setMeetingUrl] = useState("");
 
-  const fetchMeetings = useCallback(async () => {
-    if (!projectId || !orgId) return;
-    setIsLoadingData(true);
-    try {
-      const res = await getProjectMeetings(projectId, orgId);
-      const data = res?.data || res || [];
-      if (Array.isArray(data)) {
-        setMeetingsList(data);
-      }
-    } catch (err) {
-      console.error("Error fetching meetings:", err);
-    } finally {
-      setIsLoadingData(false);
-    }
-  }, [projectId, orgId]);
-  useEffect(() => {
-    fetchMeetings();
-  }, [fetchMeetings]);
-
+  const numberProjectId = Number(projectId);
+  const {
+    data: fetchMeetings,
+    isPending: isInitialLoading,
+    isFetching: isFetchingMeetings,
+  } = useProjectMeetings(orgId, numberProjectId);
+  const createMeetingMutation = useCreateProjectMeeting(orgId, numberProjectId);
+  const updateMeetingMutation = useUpdateProjectMeeting(orgId, numberProjectId);
+  const deleteMeetingMutation = useDeleteProjectMeeting(orgId, numberProjectId);
+  const meetingsList: ProjectMeeting[] =
+    (fetchMeetings as ProjectMeeting[]) ?? initialMeetings;
+  const isLoadingData = isInitialLoading || isFetchingMeetings;
+  const isSubmitting =
+    createMeetingMutation.isPending || updateMeetingMutation.isPending;
+  const isDeleting = deleteMeetingMutation.isPending;
   const handleOpenAddModal = () => {
     setEditingMeeting(null);
     setTitle("");
@@ -101,9 +90,8 @@ export default function MeetingsTab({
     setIsFormModalOpen(true);
   };
 
-  const handleSubmitForm = async (e: React.SyntheticEvent) => {
+  const handleSubmitForm = (e: React.SyntheticEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
 
     let combinedDateTime = null;
     if (date) {
@@ -120,63 +108,52 @@ export default function MeetingsTab({
       team_members: editingMeeting?.team_members || [],
     };
 
-    try {
-      if (editingMeeting) {
-        setMeetingsList((prev) =>
-          prev.map((m) =>
-            m.id === editingMeeting.id ? { ...m, ...payload } : m,
-          ),
-        );
-        await updateProjectMeeting(
-          projectId,
-          editingMeeting.id,
-          orgId,
-          payload,
-        );
-      } else {
-        const tempId = Date.now();
-        const newMeeting = { ...payload, id: tempId };
-        setMeetingsList((prev) => [newMeeting, ...prev]);
-
-        const res = await createProjectMeeting(projectId, orgId, payload);
-
-        if (res?.data?.id) {
-          setMeetingsList((prev) =>
-            prev.map((m) => (m.id === tempId ? { ...m, ...res.data } : m)),
-          );
-        }
-      }
-
-      setIsFormModalOpen(false);
-
-      router.refresh();
-    } catch (err) {
-      console.error("Error saving meeting:", err);
-      fetchMeetings();
-      alert(err?.message || "An error occurred while saving the meeting.");
-    } finally {
-      setIsSubmitting(false);
+    if (editingMeeting) {
+      updateMeetingMutation.mutate(
+        {
+          meetingId: Number(editingMeeting.id),
+          input: payload,
+        },
+        {
+          onSuccess: () => {
+            setIsFormModalOpen(false);
+            setEditingMeeting(null);
+            router.refresh();
+          },
+          onError: (err: any) => {
+            console.error("Error updating meeting:", err);
+            alert(
+              err?.message || "An error occurred while updating the meeting.",
+            );
+          },
+        },
+      );
+    } else {
+      createMeetingMutation.mutate(payload, {
+        onSuccess: () => {
+          setIsFormModalOpen(false);
+          router.refresh();
+        },
+        onError: (err: any) => {
+          console.error("Error creating meeting:", err);
+          alert(err?.message || "An error occurred while saving the meeting.");
+        },
+      });
     }
   };
-
-  const handleDeleteConfirm = async () => {
+  const handleDeleteConfirm = () => {
     if (!meetingToDelete) return;
-    setIsDeleting(true);
-    const deletedId = meetingToDelete.id;
 
-    try {
-      setMeetingsList((prev) => prev.filter((m) => m.id !== deletedId));
-      setMeetingToDelete(null);
-
-      await deleteProjectMeeting(projectId, deletedId, orgId);
-      router.refresh();
-    } catch (err) {
-      console.error("Error deleting meeting:", err);
-      fetchMeetings();
-      alert(err?.message || "An error occurred while deleting the meeting.");
-    } finally {
-      setIsDeleting(false);
-    }
+    deleteMeetingMutation.mutate(Number(meetingToDelete.id), {
+      onSuccess: () => {
+        setMeetingToDelete(null);
+        router.refresh();
+      },
+      onError: (err: any) => {
+        console.error("Error deleting meeting:", err);
+        alert(err?.message || "An error occurred while deleting the meeting.");
+      },
+    });
   };
 
   const formatMeetingDateTime = (dateStr: string) => {
@@ -238,7 +215,7 @@ export default function MeetingsTab({
         ) : (
           meetingsList.map((m) => {
             const { date: formattedDate, time: formattedTime } =
-              formatMeetingDateTime(m.meeting_date || m.date);
+              formatMeetingDateTime(m.meeting_date);
 
             return (
               <div
@@ -261,18 +238,18 @@ export default function MeetingsTab({
                     </span>
                     <span className="flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5 text-slate-400" />
-                      {formattedTime || m.time || "N/A"}
+                      {formattedTime || "N/A"}
                     </span>
-                    {(m.meeting_url || m.location) && (
+                    {m.meeting_url && (
                       <a
-                        href={m.meeting_url || m.location}
+                        href={m.meeting_url}
                         target="_blank"
                         rel="noreferrer"
                         className="flex items-center gap-1.5 text-blue-600 hover:underline"
                       >
                         <LinkIcon className="w-3.5 h-3.5 text-blue-500 shrink-0" />
                         <span className="truncate max-w-[200px]">
-                          {m.meeting_url || m.location}
+                          {m.meeting_url}
                         </span>
                       </a>
                     )}

@@ -28,6 +28,7 @@ export function useCreateProjectCost(orgId: string, projectId: number) {
         queryKey: ProjectCostKeys.byProject(orgId, projectId),
       });
     },
+    
   });
 }
 
