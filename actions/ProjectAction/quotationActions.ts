@@ -15,7 +15,6 @@ function insureOrgId(orgId: string) {
   return undefined;
 }
 
-
 export async function previewQuotation(
   orgId: string,
   projectId: number,
@@ -37,12 +36,11 @@ export async function previewQuotation(
     {
       method: "GET",
       headers: {
-        "X-Organization-Id": orgId,
+        "X-Organization-ID": orgId,
       },
     },
   );
 }
-
 
 export async function generateQuotationPdf(
   orgId: string,
@@ -65,7 +63,7 @@ export async function generateQuotationPdf(
     {
       method: "POST",
       headers: {
-        "X-Organization-Id": orgId,
+        "X-Organization-ID": orgId,
       },
       body: {},
     },

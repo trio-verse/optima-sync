@@ -9,7 +9,7 @@ export default function Page({
   const resolvedParams = params ? use(params) : null;
   const orgId = resolvedParams?.OrgId;
   const projectId = resolvedParams?.projectId;
-
+  console.log(orgId, projectId, "jjjjj");
   return (
     <Suspense
       fallback={<div className="text-center p-12">Loading quotation...</div>}

@@ -83,9 +83,7 @@ export interface QueryBuilderSchema {
 export interface QueryCondition {
     field?: string;
     operator?: string;
-    value?: [] |string;
-    //logic?: "and" | "or";
-    //conditions?: QueryCondition[];
+    value?: string[] | string;
 }
 
 export interface QueryPayload {
