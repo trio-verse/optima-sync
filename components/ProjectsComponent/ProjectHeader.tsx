@@ -5,34 +5,50 @@ import Link from "next/link";
 import {
   Building2,
   Calendar,
-  Plus,
   ArrowLeft,
   Loader2,
   Eye,
   FileDown,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import {
-  previewQuotation,
-  generateQuotationPdf,
-} from "@/actions/ProjectAction/quotationActions";
+import { useGenerateQuotationPdf } from "@/hooks/ProjectState/useProjectQuotationState";
+import { useProjectVersions } from "@/hooks/ProjectState/useProjectVersionState";
 import type { Project, ProjectVersion } from "@/types/project";
+
 export default function ProjectHeader({
   project = {} as Project,
   currentVersion = {} as ProjectVersion,
-  versionsData = [],
+  versionsData: initialVersionsData = [],
   orgId,
   selectedVersionId,
   setSelectedVersionId,
+}: {
+  project?: Project;
+  currentVersion?: ProjectVersion;
+  versionsData?: ProjectVersion[];
+  orgId: string;
+  selectedVersionId?: number | string;
+  setSelectedVersionId: (id: number) => void;
 }) {
   const [previewing, setPreviewing] = useState(false);
-  const [generating, setGenerating] = useState(false);
-
-  const allVersions = [...(versionsData || [])];
   const router = useRouter();
+  const numberProjectId = Number(project?.id);
+
+
+  const { data: fetchedVersions } = useProjectVersions(orgId, numberProjectId);
+  const generatePdfMutation = useGenerateQuotationPdf(orgId, numberProjectId);
+
+  const rawVersions: unknown = fetchedVersions ?? initialVersionsData ?? [];
+  const normalizedVersions: ProjectVersion[] = Array.isArray(rawVersions)
+    ? rawVersions
+    : Array.isArray((rawVersions as any)?.data)
+      ? (rawVersions as any).data
+      : [];
+
+  const allVersions = [...normalizedVersions];
   if (
     currentVersion?.id &&
-    !allVersions.find((v) => v.id === currentVersion.id)
+    !allVersions.find((v) => Number(v.id) === Number(currentVersion.id))
   ) {
     allVersions.push(currentVersion);
   }
@@ -51,7 +67,7 @@ export default function ProjectHeader({
         });
   };
 
-  const handlePreview = async () => {
+  const handlePreview = () => {
     if (!selectedVersionId) {
       alert("Please select a version first.");
       return;
@@ -62,31 +78,29 @@ export default function ProjectHeader({
     router.push(previewUrl);
   };
 
-  const handleGeneratePDF = async () => {
+  const handleGeneratePDF = () => {
     if (!selectedVersionId) {
       alert("Please select a version first.");
       return;
     }
 
-    setGenerating(true);
-    try {
-      const res = await generateQuotationPdf(
-        orgId,
-        project.id,
-        selectedVersionId,
-      );
-
-      if (res.success && res.pdf_url) {
-        window.open(res.pdf_url, "_blank");
-      } else {
-        alert(res.message || "Failed to generate PDF");
-      }
-    } catch (error) {
-      alert("Something went wrong while generating PDF");
-    } finally {
-      setGenerating(false);
-    }
+    generatePdfMutation.mutate(Number(selectedVersionId), {
+      onSuccess: (data: any) => {
+        const pdfUrl = data?.pdf_url ?? data?.data?.pdf_url;
+        if (pdfUrl) {
+          window.open(pdfUrl, "_blank");
+        } else {
+          alert("PDF generated, but no URL was returned.");
+        }
+        router.refresh();
+      },
+      onError: (err: any) => {
+        alert(err?.message || "Failed to generate PDF");
+      },
+    });
   };
+
+  const isGenerating = generatePdfMutation.isPending;
 
   return (
     <div className="space-y-4">
@@ -102,7 +116,7 @@ export default function ProjectHeader({
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <button
             onClick={handlePreview}
-            disabled={previewing || generating}
+            disabled={previewing || isGenerating}
             className="flex-1 sm:flex-none justify-center px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-50 hover:border-slate-300 hover:text-blue-600 flex items-center gap-2 transition shadow-sm disabled:opacity-50 group"
           >
             {previewing ? (
@@ -115,10 +129,10 @@ export default function ProjectHeader({
 
           <button
             onClick={handleGeneratePDF}
-            disabled={generating || previewing}
+            disabled={isGenerating || previewing}
             className="flex-1 sm:flex-none justify-center px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-bold hover:bg-blue-700 flex items-center gap-2 transition shadow-sm disabled:opacity-50"
           >
-            {generating ? (
+            {isGenerating ? (
               <Loader2 className="w-4 h-4 animate-spin text-white/70" />
             ) : (
               <FileDown className="w-4 h-4" />
@@ -143,8 +157,7 @@ export default function ProjectHeader({
               <div className="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100">
                 <span className="font-semibold text-slate-400">Client:</span>
                 <span className="font-bold text-slate-700 truncate max-w-[150px] sm:max-w-[200px]">
-                  {project?.client?.name ||
-                    project?.clientName ||
+                  {project?.client_details?.name ||
                     "No Client Assigned"}
                 </span>
               </div>

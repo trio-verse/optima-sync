@@ -29,7 +29,7 @@ export interface ProjectListHeaderProps {
   stats: ProjectStats;
 }
 
-const ProjectListHeader = ({
+export const ProjectListHeader = ({
 orgId,
 stats,
   onOpenCreate,

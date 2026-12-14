@@ -6,8 +6,8 @@ import {
   priorityOptions,
   statusOptions,
 } from "@/types/workspaceTypes";
-import { MoreVertical, Flag, User, Trash2 } from "lucide-react";
-import { AlertTriangle } from "lucide-react";
+import { Flag, User, Trash2 } from "lucide-react";
+
 import { TaskStatus } from "@/types/workspaceTypes";
 import { Model } from "../ui/Model";
 import TaskForm from "./TaskForm";
@@ -15,7 +15,7 @@ import { Pencil } from "lucide-react";
 import TruncatedText from "../ui/TruncatedText";
 import Select from "../ui/Select";
 import useTaskStore from "@/hooks/useTaskStore";
-import { useParams } from "next/navigation";
+
 interface TaskItemProps {
   task: TaskType;
   orgId: string;
@@ -40,15 +40,13 @@ const priorityIconVarient: Record<TaskPriority, string> = {
 const TaskItem = ({
   task,
   members,
-  onAssigneeChange,
-  onStatusChange,
   orgId,
   workspaceId,
   onDelete,
 }: TaskItemProps) => {
   console.log(task.assigneee);
 
-  const { changeAsignee, changeStatusTask, deleteTask, changePriorty } =
+  const { changeAsignee, changeStatusTask, changePriorty } =
     useTaskStore(workspaceId, orgId);
 
   const selectedPriorityTheme =

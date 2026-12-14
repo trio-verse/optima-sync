@@ -1,10 +1,12 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { ApiResponse } from './api-response';
+import { ApiResponse } from "./api-response";
+import { error } from "node:console";
 
-
-const API_BASE = process.env.API_URL ?? "https://trioverse.runasp.net";
-export const TOKEN_COOKIE = "tv_token";
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  "https://optima.trio-verse.com/api/v1";
+export const TOKEN_COOKIE = "token";
 
 type Options = Omit<RequestInit, "body" | "headers"> & {
   body?: unknown;
@@ -22,7 +24,6 @@ function messageFrom(input: unknown): string | undefined {
   }
 }
 
-
 export async function http<T>(
   path: string,
   opts: Options = {},
@@ -31,7 +32,7 @@ export async function http<T>(
   const header = new Headers(headers);
   header.set("Accept", "application/json");
   if (body !== undefined) header.set("Content-Type", "application/json");
-
+  console.log("Http body", body);
   try {
     if (auth) {
       const token = (await cookies()).get(TOKEN_COOKIE)?.value;
@@ -49,6 +50,7 @@ export async function http<T>(
     const parsed: unknown = text ? JSON.parse(text) : undefined;
 
     if (!res.ok) {
+      console.log("Error HTTP: ", res);
       return {
         success: false,
         status: res.status,
@@ -57,7 +59,8 @@ export async function http<T>(
       };
     }
     return { success: true, status: res.status, data: parsed as T };
-  } catch {
+  } catch (err) {
+    console.log("Error HTTP: ", err);
     return {
       success: false,
       status: 0,

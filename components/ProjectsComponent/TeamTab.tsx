@@ -12,31 +12,59 @@ import {
   Loader2,
 } from "lucide-react";
 import {
-  getProjectEmployees,
-  createProjectEmployee,
-  updateProjectEmployee,
-  deleteProjectEmployee,
-} from "@/actions/EmployeeActions/employeeActions";
+  useProjectEmployees,
+  useCreateProjectEmployee,
+  useUpdateProjectEmployee,
+  useDeleteProjectEmployee,
+} from "@/hooks/ProjectState/useProjectEmployeeState";
+import { useEmployees } from "@/hooks/HrState/useEmployees";
 import type { ProjectEmployee, ProjectVersion } from "@/types/project";
 import { getEmployees } from "@/actions/EmployeeActions/employees"; //[cite: 11]
+import { Employee } from "@/types/workspace";
 
 export default function TeamTab({
   projectId,
   orgId,
   activeVersionObj = {} as ProjectVersion,
   isEditingAllowed,
+}: {
+  projectId: number;
+  orgId: string;
+  activeVersionObj?: ProjectVersion;
+  isEditingAllowed?: boolean;
 }) {
+  const { data: rawTeamList, isPending: isLoadingData } = useProjectEmployees(
+    orgId,
+    projectId,
+  );
+  const { data: rawOrgEmployees } = useEmployees(orgId);
+  const teamList: ProjectEmployee[] = Array.isArray(rawTeamList)
+    ? rawTeamList
+    : Array.isArray((rawTeamList as any)?.data)
+      ? (rawTeamList as any).data
+      : [];
+    const orgEmployees: Employee[] = Array.isArray(rawOrgEmployees)
+    ? rawOrgEmployees
+    : Array.isArray((rawOrgEmployees as any)?.data)
+      ? (rawOrgEmployees as any).data
+      : [];
+    const createMutation = useCreateProjectEmployee(orgId, projectId);
+  const updateMutation = useUpdateProjectEmployee(orgId, projectId);
+  const deleteMutation = useDeleteProjectEmployee(orgId, projectId);
+
+  const isSubmitting = createMutation.isPending || updateMutation.isPending;
+  const isDeleting = deleteMutation.isPending;
   const router = useRouter();
-  const [teamList, setTeamList] = useState([]);
-  const [orgEmployees, setOrgEmployees] = useState([]);
-  const [isLoadingData, setIsLoadingData] = useState(false);
+  //const [teamList, setTeamList] = useState([]);
+  //const [orgEmployees, setOrgEmployees] = useState([]);
+  //const [isLoadingData, setIsLoadingData] = useState(false);
 
   const [isMemberModalOpen, setIsMemberModalOpen] = useState(false);
   const [editingTeamId, setEditingTeamId] = useState(null);
   const [memberToDelete, setMemberToDelete] = useState(null);
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
+  //const [isSubmitting, setIsSubmitting] = useState(false);
+  //const [isDeleting, setIsDeleting] = useState(false);
 
   // Form States
   const [employeeId, setEmployeeId] = useState("");
@@ -47,39 +75,14 @@ export default function TeamTab({
   const [costPerHour, setCostPerHour] = useState(20);
   const [hoursPerPoint, setHoursPerPoint] = useState(2);
 
-  const fetchProjectEmployees = useCallback(async () => {
-    if (!projectId || !orgId) return;
-    setIsLoadingData(true);
-    try {
-      const res = await getProjectEmployees(projectId, orgId);
-      const data = (Array.isArray(res) ? res : res?.data) || [];
-      setTeamList(data as ProjectEmployee[]);
-    } catch (err) {
-      console.error("Error fetching project employees:", err);
-    } finally {
-      setIsLoadingData(false);
-    }
-  }, [projectId, orgId]);
 
-  const fetchOrgEmployees = useCallback(async () => {
-    if (!orgId) return;
-    try {
-      const res = await getEmployees(orgId);
-      if (res?.success) setOrgEmployees(res.data || []);
-    } catch (err) {
-      console.error("Error fetching org employees:", err);
-    }
-  }, [orgId]);
-
-  useEffect(() => {
-    fetchProjectEmployees();
-    fetchOrgEmployees();
-  }, [fetchProjectEmployees, fetchOrgEmployees]);
 
   // تصفية الموظفين بحيث لا يظهر الموظف المضاف مسبقاً في القائمة (إلا إذا كنا نعدل نفس العضو)
-  const availableOrgEmployees = orgEmployees.filter((emp) => {
+const availableOrgEmployees = orgEmployees.filter((emp) => {
     if (editingTeamId) {
-      const currentMember = teamList.find((m) => m.id === editingTeamId);
+      const currentMember = teamList.find(
+        (m) => Number(m.employee_id) === Number(editingTeamId),
+      );
       if (
         currentMember &&
         Number(currentMember.employee_id) === Number(emp.id)
@@ -114,18 +117,17 @@ export default function TeamTab({
     setIsMemberModalOpen(true);
   };
 
-  // عند اختيار موظف من القائمة، تتعبأ البيانات تلقائياً
-  const handleEmployeeSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
+const handleEmployeeSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedId = e.target.value;
     setEmployeeId(selectedId);
 
-    const emp = orgEmployees.find((e) => String(e.id) === String(selectedId));
+    const emp = orgEmployees.find((item) => String(item.id) === String(selectedId));
     if (emp) {
       setName(emp.name || "");
       setEmail(emp.email || "");
       setPosition(emp.position || "");
-      setCostPerHour(emp.cost_per_hour || 0);
-      setHoursPerPoint(emp.houres_per_point || 0);
+setCostPerHour(Number(emp.cost_per_hour) || 0);
+setHoursPerPoint(Number(emp.houres_per_point) || 0);
     }
   };
 
@@ -133,9 +135,8 @@ export default function TeamTab({
     setMemberToDelete(member);
   };
 
-  const handleSubmitForm = async (e: React.ChangeEvent<HTMLFormElement>) => {
+const handleSubmitForm = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setIsSubmitting(true);
 
     const payload = {
       employee_id: Number(employeeId),
@@ -147,40 +148,51 @@ export default function TeamTab({
       houres_per_point: Number(hoursPerPoint),
     };
 
-    try {
-      if (editingTeamId) {
-        await updateProjectEmployee(projectId, editingTeamId, orgId, payload);
-      } else {
-        await createProjectEmployee(projectId, orgId, payload);
-      }
-
-      await fetchProjectEmployees();
-      setIsMemberModalOpen(false);
-      router.refresh();
-    } catch (err) {
-      console.error("Submit Error:", err);
-      alert(
-        `مشكلة في البيانات المُدخلة:\n${err.message || "حدث خطأ أثناء الحفظ"}`,
+    if (editingTeamId) {
+      updateMutation.mutate(
+        { employeeId: editingTeamId, input: payload },
+        {
+          onSuccess: () => {
+            setIsMemberModalOpen(false);
+            router.refresh();
+          },
+          onError: (err: any) => {
+            console.error("Update Error:", err);
+            alert(
+              `مشكلة في البيانات المُدخلة:\n${err?.message || "حدث خطأ أثناء التعديل"}`,
+            );
+          },
+        },
       );
-    } finally {
-      setIsSubmitting(false);
+    } else {
+      createMutation.mutate(payload, {
+        onSuccess: () => {
+          setIsMemberModalOpen(false);
+          router.refresh();
+        },
+        onError: (err: any) => {
+          console.error("Create Error:", err);
+          alert(
+            `مشكلة في البيانات المُدخلة:\n${err?.message || "حدث خطأ أثناء الإضافة"}`,
+          );
+        },
+      });
     }
   };
 
-  const handleDeleteConfirm = async () => {
+const handleDeleteConfirm = () => {
     if (!memberToDelete) return;
-    setIsDeleting(true);
-    try {
-      await deleteProjectEmployee(projectId, memberToDelete.id, orgId);
-      setTeamList((prev) => prev.filter((m) => m.id !== memberToDelete.id));
-      setMemberToDelete(null);
-      router.refresh();
-    } catch (err) {
-      console.error("Error deleting employee:", err);
-      alert(err?.message || "An error occurred while deleting the employee.");
-    } finally {
-      setIsDeleting(false);
-    }
+
+    deleteMutation.mutate(memberToDelete.employee_id, {
+      onSuccess: () => {
+        setMemberToDelete(null);
+        router.refresh();
+      },
+      onError: (err: any) => {
+        console.error("Error deleting employee:", err);
+        alert(err?.message || "An error occurred while deleting the employee.");
+      },
+    });
   };
 
   return (
@@ -225,7 +237,7 @@ export default function TeamTab({
           ) : (
             teamList.map((member) => (
               <div
-                key={member.id}
+                key={member.employee_id}
                 className="p-3.5 bg-slate-50/70 border border-slate-100 rounded-xl space-y-2.5"
               >
                 <div className="flex items-start justify-between gap-2">
@@ -317,7 +329,7 @@ export default function TeamTab({
                 </tr>
               ) : (
                 teamList.map((member) => (
-                  <tr key={member.id} className="hover:bg-slate-50/50">
+                  <tr key={member.employee_id} className="hover:bg-slate-50/50">
                     <td className="py-3 px-4 font-bold text-slate-800">
                       {member.name}
                     </td>

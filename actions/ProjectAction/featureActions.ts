@@ -17,6 +17,7 @@ function insureOrgId(orgId: string) {
       error: "Organaization id is mising",
     };
   }
+  return undefined;
 }
 
 export async function getProjectFeatures(
@@ -24,8 +25,8 @@ export async function getProjectFeatures(
   orgId: string,
 ): Promise<ApiResponse<ProjectFeature[]>> {
   const invalidOrg = insureOrgId(orgId);
-  if (!invalidOrg) return insureOrgId(orgId);
-  return http<ProjectFeature[]>(`projects/${projectId}/features`, {
+  if (invalidOrg) return invalidOrg;
+  return http<ProjectFeature[]>(`/projects/${projectId}/features`, {
     method: "GET",
     headers: {
       "X-Organaization-ID": orgId,
@@ -39,11 +40,17 @@ export async function createProjectFeature(
   featureData: CreateFeatureInput,
 ): Promise<ApiResponse<ProjectFeature>> {
   const invalidOrg = insureOrgId(orgId);
-  if (!invalidOrg) return insureOrgId(orgId);
-  return http<ProjectFeature>(`projects/${projectId}/features`, {
+  if (invalidOrg) return insureOrgId(orgId);
+  const payload: Record<string, unknown> = {
+    name: featureData.name,
+    description: featureData.description || undefined,
+    status: featureData.status || "new",
+  };
+
+  return http<ProjectFeature>(`/projects/${projectId}/features`, {
     method: "POST",
-    headers: { "X-Organization-Id": orgId },
-    body: featureData,
+    headers: { "X-Organization-ID": orgId },
+    body: payload,
   });
 }
 
@@ -53,9 +60,10 @@ export async function updateProjectFeature(
   orgId: string,
   featureData: UpdateFeatureInput,
 ): Promise<ApiResponse<ProjectFeature>> {
-  const invalidOrg = insureOrgId(orgId);
-  if (!invalidOrg) return insureOrgId(orgId);
-  return http<ProjectFeature>(`projects/${projectId}/features/${featureId}`, {
+ const invalidOrg = insureOrgId(orgId);
+  if (invalidOrg) return insureOrgId(orgId);
+  
+  return http<ProjectFeature>(`/projects/${projectId}/features/${featureId}`, {
     method: "PATCH",
     headers: { "X-Organization-Id": orgId },
     body: featureData,
@@ -67,7 +75,7 @@ export async function deleteProjectFeature(
   featureId: number,
   orgId: string,
 ): Promise<ApiResponse<ProjectFeature>> {
-  return http<ProjectFeature>(`projects/${projectId}/features/${featureId}`, {
+  return http<ProjectFeature>(`/projects/${projectId}/features/${featureId}`, {
     method: "DELETE",
     headers: { "X-Organization-Id": orgId },
   });
@@ -78,8 +86,11 @@ export async function updateProjectFeatureStatus(
   orgId: string,
   status: FeatureStatus,
 ): Promise<ApiResponse<ProjectFeature>> {
+   const invalidOrg = insureOrgId(orgId);
+  if (invalidOrg) return insureOrgId(orgId);
+
   return http<ProjectFeature>(
-    `projects/${projectId}/features/${featureId}/status`,
-    { method: "PATCH", headers: { "X-Organization-Id": orgId }, body: status },
+    `/projects/${projectId}/features/${featureId}/status`,
+    { method: "PATCH", headers: { "X-Organization-Id": orgId }, body: {status} },
   );
 }

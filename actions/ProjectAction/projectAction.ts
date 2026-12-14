@@ -19,25 +19,58 @@ function insureOrgId(orgId: string) {
 
 export async function createProject(
   orgId: string,
-  formData: CreateProjectInput,
+  formData: CreateProjectInput & Record<string, any>,
 ): Promise<ApiResponse<Project>> {
   const invalidOrg = insureOrgId(orgId);
   if (invalidOrg) return invalidOrg;
-  if (!("clientId" in formData)) {
+
+  const rawClientId = formData.client_id;
+  const clientId = Number(rawClientId);
+
+  if (!rawClientId || Number.isNaN(clientId) || clientId < 1) {
     return {
       success: false,
       status: 400,
-      error: "Please select a valid client . ",
+      error: "Please select a valid client.",
     };
+  }
+
+  const subTotal = Number(formData.sub_total ?? formData.subTotal ?? 0);
+  const profitPercentage = Number(
+    formData.profit_percentage ?? formData.profitPercentage ?? 0,
+  );
+  const totalAmount = Number(
+    formData.total_amount ?? formData.totalAmount ?? 0,
+  );
+
+  const payload: Record<string, unknown> = {
+    client_id: clientId,
+    title: formData.title,
+    description: formData.description,
+    start_date: formData.start_date || undefined,
+    end_date: formData.end_date || undefined,
+    duration: formData.duration || undefined,
+    sub_total: Number.isNaN(subTotal) ? 0 : subTotal,
+    profit_percentage: Number.isNaN(profitPercentage) ? 0 : profitPercentage,
+    total_amount: Number.isNaN(totalAmount) ? 0 : totalAmount,
+    discount:
+      formData.discount !== undefined ? Number(formData.discount) : undefined,
+    tax: formData.tax !== undefined ? Number(formData.tax) : undefined,
+    payment_terms: formData.payment_terms || undefined,
+  };
+
+  if (formData.issue_date) {
+    payload.issue_date = formData.issue_date;
+  }
+  if (formData.valid_until) {
+    payload.valid_until = formData.valid_until;
   }
   return http<Project>("/projects", {
     method: "POST",
     headers: {
       "X-Organization-ID": orgId,
     },
-    body: 
-      formData
-    ,
+    body: payload,
   });
 }
 
@@ -50,14 +83,14 @@ export async function updateProject(
   if (invalideOrgId) return invalideOrgId;
 
   return http<Project>(`/projects/${projectId}`, {
-    method: "UPDATE",
+    method: "PATCH",
     headers: {
-      "X-Organaization-ID": orgId,
+        "X-Organization-ID": orgId 
     },
-    body:formData
+    body: formData,
   });
-}
 
+}
 
 
 export async function getProjects(
@@ -68,11 +101,10 @@ export async function getProjects(
   return http<Project[]>("/projects", {
     method: "GET",
     headers: {
-      "X-Organaization-ID": orgId,
+      "X-Organization-ID": orgId 
     },
   });
 }
-
 
 export async function deleteProject(
   orgId: string,
@@ -83,8 +115,7 @@ export async function deleteProject(
   return http<void>(`/projects/${projectId}`, {
     method: "DELETE",
     headers: {
-      "X-Organization-ID": orgId,
+       "X-Organization-ID": orgId 
     },
   });
 }
-

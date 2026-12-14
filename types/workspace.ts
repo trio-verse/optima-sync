@@ -7,15 +7,28 @@ export interface TaskMember {
 } 
 
 export interface Employee {
-  id: number; 
-  organization_id?: number; 
+  id: number;
+  organization_id?: number;
   name: string;
   email: string;
   phone: string;
   position: string;
-  cost_per_hour:  number; 
-  houres_per_point?:  number; 
+  cost_per_hour: number | string;
+  houres_per_point?: number | null;
+  created_at?: string;
+  updated_at?: string;
 }
+
+export interface CreateEmployeeInput {
+  name: string;
+  email: string;
+  phone: string;
+  position: string;
+  cost_per_hour: number;
+  houres_per_point?: number | null;
+}
+
+export type UpdateEmployeeInput = Partial<CreateEmployeeInput>;
 
 export interface Task {
   id: string;

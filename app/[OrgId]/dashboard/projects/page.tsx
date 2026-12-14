@@ -1,5 +1,5 @@
 "use client";
-import ProjectsTable from "@/components/ProjectsComponent/ProjectTableRow";
+import ProjectsTable from "@/components/ProjectsComponent/ProjectTable";
 import  { useState, useEffect, use } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -20,10 +20,10 @@ import ProjectQueryResultsTable from "@/components/ProjectsComponent/query-build
 export default function ProjectsPage({
   params,
 }: {
-  params: Promise<{ orgId: string }>;
+  params: Promise<{ OrgId: string }>;
 }) {
   const resolvedParams = use(params);
-  const orgId = resolvedParams.orgId;
+  const orgId = resolvedParams.OrgId;
 
   const router = useRouter();
   const searchParams = useSearchParams();

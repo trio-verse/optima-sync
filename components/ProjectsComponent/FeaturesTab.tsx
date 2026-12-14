@@ -23,6 +23,7 @@ import type {
   ProjectVersion,
   FeatureStatus,
 } from "@/types/project";
+import { version } from "node:os";
 
 export default function FeaturesTab({
   projectId,
@@ -100,83 +101,85 @@ export default function FeaturesTab({
     setIsFormModalOpen(true);
   };
 
-const handleSubmitForm = (e: React.SyntheticEvent) => {
-  e.preventDefault();
+  const handleSubmitForm = (e: React.SyntheticEvent) => {
+    e.preventDefault();
 
-  const payload = {
-    name: featureName,
-    description: featureDesc,
-    status: featureStatus,
-    project_version_id: activeVersionObj?.id,
-  };
-
-  if (editingFeature) {
-    updateFeatureMutation.mutate(
-      {
-        featureId: Number(editingFeature.id),
-        input: payload,
-      },
-      {
+    const payload = {
+      name: featureName,
+      description: featureDesc,
+      status: featureStatus,
+      project_version_id: activeVersionObj?.id,
+    };
+    console.log("create", payload, projectId);
+    if (editingFeature) {
+      updateFeatureMutation.mutate(
+        {
+          featureId: Number(editingFeature.id),
+          input: payload,
+        },
+        {
+          onSuccess: () => {
+            setIsFormModalOpen(false);
+            setEditingFeature(null);
+            router.refresh();
+          },
+          onError: (err: any) => {
+            console.error("Error updating feature:", err);
+            alert(
+              err?.message || "An error occurred while updating the feature.",
+            );
+          },
+        },
+      );
+    } else {
+      createFeatureMutation.mutate(payload, {
         onSuccess: () => {
           setIsFormModalOpen(false);
-          setEditingFeature(null);
           router.refresh();
         },
         onError: (err: any) => {
-          console.error("Error updating feature:", err);
-          alert(err?.message || "An error occurred while updating the feature.");
+          console.error("Error saving feature:", err);
+          alert(err?.message || "An error occurred while saving the feature.");
+        },
+      });
+    }
+  };
+
+  const handleInlineStatusChange = (
+    featureId: number,
+    newStatus: FeatureStatus,
+  ) => {
+    updateStatusMutation.mutate(
+      {
+        featureId: Number(featureId),
+        status: newStatus,
+      },
+      {
+        onSuccess: () => {
+          router.refresh();
+        },
+        onError: (err: any) => {
+          console.error("Error updating status:", err);
+          alert(err?.message || "Failed to update status.");
         },
       },
     );
-  } else {
-    createFeatureMutation.mutate(payload, {
+  };
+
+  const handleDeleteConfirm = () => {
+    if (!featureToDelete) return;
+
+    deleteFeatureMutation.mutate(Number(featureToDelete.id), {
       onSuccess: () => {
-        setIsFormModalOpen(false);
+        setFeatureToDelete(null);
         router.refresh();
       },
       onError: (err: any) => {
-        console.error("Error saving feature:", err);
-        alert(err?.message || "An error occurred while saving the feature.");
+        console.error("Error deleting feature:", err);
+        alert(err?.message || "An error occurred while deleting the feature.");
       },
     });
-  }
-};
-
-const handleInlineStatusChange = (
-  featureId: number,
-  newStatus: FeatureStatus,
-) => {
-  updateStatusMutation.mutate(
-    {
-      featureId: Number(featureId),
-      status: newStatus,
-    },
-    {
-      onSuccess: () => {
-        router.refresh();
-      },
-      onError: (err: any) => {
-        console.error("Error updating status:", err);
-        alert(err?.message || "Failed to update status.");
-      },
-    },
-  );
-};
-
-const handleDeleteConfirm = () => {
-  if (!featureToDelete) return;
-
-  deleteFeatureMutation.mutate(Number(featureToDelete.id), {
-    onSuccess: () => {
-      setFeatureToDelete(null);
-      router.refresh();
-    },
-    onError: (err: any) => {
-      console.error("Error deleting feature:", err);
-      alert(err?.message || "An error occurred while deleting the feature.");
-    },
-  });
-};
+  };
 
   return (
     <div className="space-y-4 w-full">

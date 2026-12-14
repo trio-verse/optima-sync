@@ -16,6 +16,7 @@ import {
   useUpdateProjectCost,
   useDeleteProjectCost,
 } from "@/hooks/ProjectState/useProjectCostState";
+import { ProjectCost } from "@/types/project";
 
 export default function ExpensesTab({
   projectId,
@@ -36,7 +37,16 @@ export default function ExpensesTab({
   const updateCostMutation = useUpdateProjectCost(orgId, numberProjectId);
   const deleteCostMutation = useDeleteProjectCost(orgId, numberProjectId);
 
-  const costsList = fetchedCosts ?? costs;
+const rawCosts: unknown = fetchedCosts ?? [];
+
+const costsList: ProjectCost[] = Array.isArray(rawCosts)
+  ? rawCosts
+  : Array.isArray((rawCosts as any)?.data)
+    ? (rawCosts as any).data
+    : Array.isArray((rawCosts as any)?.items)
+      ? (rawCosts as any).items
+      : [];
+      
 
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [costToDelete, setCostToDelete] = useState(null);

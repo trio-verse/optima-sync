@@ -15,10 +15,8 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import {
-  sendProjectRequest,
-  CreateProjectRequestBody,
-} from "@/actions/ProjectAction/publicProjectActions";
+import type { CreateProjectRequestBody } from "@/actions/ProjectAction/publicProjectActions";
+import { useSendProjectRequest } from "@/hooks/ProjectState/usePublicProjectState";
 
 interface IntakeFormData {
   name: string;
@@ -63,10 +61,13 @@ export default function ProjectIntakeForm({
 
   const [attachments, setAttachments] = useState<File[]>([]);
   const [errors, setErrors] = useState<FormErrors>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  //const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState<SubmitSuccessData | null>(
     null,
   );
+
+const sendRequestMutation = useSendProjectRequest(orgId);
+  const isSubmitting = sendRequestMutation.isPending;
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -127,7 +128,7 @@ export default function ProjectIntakeForm({
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!validate()) return;
 
@@ -136,56 +137,59 @@ export default function ProjectIntakeForm({
       return;
     }
 
-    setIsSubmitting(true);
     setErrors({});
 
-    try {
-      // تجهيز البيانات وفق الـ Schema المطلوبة في الـ Body
-      const payload: CreateProjectRequestBody = {
+    let bodyData: CreateProjectRequestBody;
+
+    if (attachments.length > 0) {
+      const data = new FormData();
+      data.append("name", formData.name);
+      data.append("phone", formData.phone);
+      if (formData.email) data.append("email", formData.email);
+      data.append("title", formData.title);
+      data.append("description", formData.description);
+
+      attachments.forEach((file) => {
+        data.append("attachments[]", file);
+      });
+
+      bodyData = {
+        name: formData.name,
+        phone: formData.phone,
+        email: formData.email || undefined,
+        title: formData.title,
+        description: formData.description,
+        attachments: data,
+      };
+    } else {
+      bodyData = {
         name: formData.name,
         phone: formData.phone,
         email: formData.email || undefined,
         title: formData.title,
         description: formData.description,
       };
-
-      // في حال وجود ملفات، يمكن تحويل الـ Body إلى FormData أو ربطه بالأكشن مباشرة
-      let bodyData: any = payload;
-      if (attachments.length > 0) {
-        const data = new FormData();
-        data.append("name", formData.name);
-        data.append("phone", formData.phone);
-        if (formData.email) data.append("email", formData.email);
-        data.append("title", formData.title);
-        data.append("description", formData.description);
-
-        attachments.forEach((file) => {
-          data.append("attachments[]", file);
-        });
-        bodyData = data;
-      }
-
-      // استدعاء الأكشن sendProjectRequest المباشر
-      const result = await sendProjectRequest(token, orgId, bodyData);
-
-      if (result.success) {
-        setSubmitSuccess({
-          message:
-            result.message ||
-            "Your project request has been submitted successfully!",
-        });
-      } else {
-        setErrors({
-          server: result.message || "Failed to submit project request.",
-        });
-      }
-    } catch (err) {
-      setErrors({ server: "Something went wrong. Please try again later." });
-    } finally {
-      setIsSubmitting(false);
     }
-  };
 
+    sendRequestMutation.mutate(
+      { token, bodyData },
+      {
+        onSuccess: (result: any) => {
+          setSubmitSuccess({
+            message:
+              result?.message ||
+              "Your project request has been submitted successfully!",
+          });
+        },
+        onError: (err: any) => {
+          setErrors({
+            server:
+              err?.message || "Something went wrong. Please try again later.",
+          });
+        },
+      },
+    );
+  };
   // الشاشة التي تظهر بعد نجاح إرسال الفورم
   if (submitSuccess) {
     return (

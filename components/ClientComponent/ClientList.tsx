@@ -3,8 +3,8 @@
 import { useState, useEffect, useCallback, use, ChangeEvent } from "react";
 
 import Link from "next/link";
-import { getClients } from "@/actions/clientActions";
-import { useClientLookups } from "@/hooks/useClientLookups";
+import { getClients } from "@/actions/ClientActions/clientActions";
+import { useClients } from "@/hooks/ClientsState/useClients";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useInView } from "react-intersection-observer";
 import { ClientLookupsData } from "@/types/lookups";

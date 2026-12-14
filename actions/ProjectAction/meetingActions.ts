@@ -22,7 +22,7 @@ export async function getProjectMeetings(
 ): Promise<ApiResponse<ProjectMeeting[]>> {
 const invalidOrg = insureOrgId<ProjectMeeting[]>(orgId);
 if (invalidOrg) return invalidOrg;
-  return http<ProjectMeeting[]>(`projects/${projectId}/meetings`, {
+  return http<ProjectMeeting[]>(`/projects/${projectId}/meetings`, {
     method: "GET",
     headers: { "X-Organization-Id": orgId },
   });
@@ -34,7 +34,7 @@ export async function createProjectMeeting(
 ): Promise<ApiResponse<ProjectMeeting>> {
 const invalidOrg = insureOrgId<ProjectMeeting>(orgId);
 if (invalidOrg) return invalidOrg;
-  return http<ProjectMeeting>(`projects/${projectId}/meetings`, {
+  return http<ProjectMeeting>(`/projects/${projectId}/meetings`, {
     method: "POST",
     headers: { "X-Organization-Id": orgId },
     body: meetingData,
@@ -48,7 +48,7 @@ export async function updateProjectMeeting(
 ): Promise<ApiResponse<ProjectMeeting>> {
 const invalidOrg = insureOrgId<ProjectMeeting>(orgId);
 if (invalidOrg) return invalidOrg;
-  return http<ProjectMeeting>(`projects/${projectId}/meetings/${meetingId}`, {
+  return http<ProjectMeeting>(`/projects/${projectId}/meetings/${meetingId}`, {
     method: "PATCH",
     headers: { "X-Organization-Id": orgId },
     body: meetingData,
@@ -62,7 +62,7 @@ export async function deleteProjectMeeting(
 ): Promise<ApiResponse<ProjectMeeting>> {
 const invalidOrg = insureOrgId<ProjectMeeting>(orgId);
 if (invalidOrg) return invalidOrg;
-  return http<ProjectMeeting>(`projects/${projectId}/meetings/${meetingId}`, {
+  return http<ProjectMeeting>(`/projects/${projectId}/meetings/${meetingId}`, {
     method: "DELETE",
     headers: { "X-Organization-Id": orgId },
   });

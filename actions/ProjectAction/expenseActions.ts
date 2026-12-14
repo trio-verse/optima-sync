@@ -24,7 +24,7 @@ export async function createProjectCost(
 ): Promise<ApiResponse<ProjectCost>> {
   const invalidOrg = insureOrgId(orgId);
   if (invalidOrg) return insureOrgId(orgId);
-  return http<ProjectCost>(`projects/${projectId}/costs`, {
+  return http<ProjectCost>(`/projects/${projectId}/costs`, {
     method: "POST",
     headers: { "X-Organization-ID": orgId },
     body: costData,
@@ -40,7 +40,7 @@ export async function updateProjectCost(
 ): Promise<ApiResponse<ProjectCost>> {
   const invalidOrg = insureOrgId(orgId);
   if (invalidOrg) return insureOrgId(orgId);
-  return http<ProjectCost>(`projects/${projectId}/costs/${costId}`, {
+  return http<ProjectCost>(`/projects/${projectId}/costs/${costId}`, {
     method: "PATCH",
     headers: { "X-Organization-ID": orgId },
     body: costData,
@@ -54,9 +54,9 @@ export async function deleteProjectCost(
 ): Promise<ApiResponse<void>> {
     const invalidOrg = insureOrgId(orgId);
   if (invalidOrg) return insureOrgId(orgId);
-  return http<void>(`projects/${projectId}/costs/${costId}`, {
+  return http<void>(`/projects/${projectId}/costs/${costId}`, {
     method: "DELETE",
-    headers: { "X-Organization-Id": orgId },
+    headers: { "X-Organization-ID": orgId },
   });
 }
 
@@ -67,10 +67,10 @@ export async function getProjectCosts(
 ): Promise<ApiResponse<ProjectCost[]>> {
     const invalidOrg = insureOrgId(orgId);
   if (invalidOrg) return insureOrgId(orgId);
-  return http<ProjectCost[]>(`projects/${projectId}/costs`, {
+  return http<ProjectCost[]>(`/projects/${projectId}/costs`, {
     method: "GET",
     headers: {
-      "X-Organaization-ID": orgId,
+      "X-Organization-ID": orgId,
     },
   });
 }

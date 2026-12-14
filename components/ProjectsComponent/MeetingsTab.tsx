@@ -1,12 +1,11 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Plus,
   Calendar,
   Clock,
-  MapPin,
   Edit3,
   Trash2,
   X,
@@ -23,7 +22,6 @@ import {
 import type {
   ProjectMeeting,
   ProjectVersion,
-  CreateMeetingInput,
 } from "@/types/project";
 export default function MeetingsTab({
   projectId,
@@ -52,8 +50,19 @@ export default function MeetingsTab({
   const createMeetingMutation = useCreateProjectMeeting(orgId, numberProjectId);
   const updateMeetingMutation = useUpdateProjectMeeting(orgId, numberProjectId);
   const deleteMeetingMutation = useDeleteProjectMeeting(orgId, numberProjectId);
-  const meetingsList: ProjectMeeting[] =
-    (fetchMeetings as ProjectMeeting[]) ?? initialMeetings;
+
+const rawMeetings: unknown = fetchMeetings ?? initialMeetings ?? [];
+
+const meetingsList: ProjectMeeting[] = Array.isArray(rawMeetings)
+  ? rawMeetings
+  : Array.isArray((rawMeetings as any)?.data)
+    ? (rawMeetings as any).data
+    : Array.isArray((rawMeetings as any)?.meetings)
+      ? (rawMeetings as any).meetings
+      : Array.isArray((rawMeetings as any)?.items)
+        ? (rawMeetings as any).items
+        : [];
+
   const isLoadingData = isInitialLoading || isFetchingMeetings;
   const isSubmitting =
     createMeetingMutation.isPending || updateMeetingMutation.isPending;

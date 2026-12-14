@@ -1,54 +1,39 @@
-"use server"
-import { cookies } from "next/headers";
-import {
-    api
-} from "@/lib/api/client";
+"use server";
+
 import type { Project } from "@/types/project";
-export async function getProjectById(orgId:string, projectId:number): Promise<{ success: boolean; message?: string; data?: Project }> {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("token")?.value;
+import { http } from "@/lib/api/clientV2";
+import type { ApiResponse } from "@/lib/api/api-response";
 
-    if (!token) {
-        return {
-            success: false,
-            message: "Unauthorized",
-        };
-    }
+function insureOrgId(orgId: string) {
+  if (!orgId) {
+    return {
+      success: false as const,
+      status: 400,
+      error: "Organization ID is missing.",
+    };
+  }
+  return undefined;
+}
 
-    if (!orgId) {
-        return {
-            success: false,
-            message: "Organization ID is missing.",
-        };
-    }
+export async function getProjectById(
+  orgId: string,
+  projectId: number,
+): Promise<ApiResponse<Project>> {
+  const invalidOrg = insureOrgId(orgId);
+  if (invalidOrg) return invalidOrg;
 
-    if (!projectId) {
-        return {
-            success: false,
-            message: "Project ID is missing.",
-        };
-    }
+  if (!projectId) {
+    return {
+      success: false,
+      status: 400,
+      error: "Project ID is missing.",
+    };
+  }
 
-    try {
-        const response = await api.get(`/projects/${projectId}`, {
-            token,
-            headers: {
-                "X-Organization-ID": orgId,
-            },
-        });
-        console.log("FULL BACKEND RESPONSE:", JSON.stringify(response, null, 2));
-        return {
-            success: true,
-            data: response.data.data,
-        };
-    } catch (error) {
-        console.error("getProjectById error:", error.response?.data);
-        return {
-            success: false,
-            message:
-                error.response?.data?.message ||
-                error.data?.message ||
-                "Failed to fetch project details",
-        };
-    }
+  return http<Project>(`/projects/${projectId}`, {
+    method: "GET",
+    headers: {
+      "X-Organization-ID": orgId,
+    },
+  });
 }

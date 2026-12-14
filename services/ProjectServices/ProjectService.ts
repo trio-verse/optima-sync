@@ -12,6 +12,7 @@ import type {
 } from "@/types/project";
 export const projectService = {
   list: (orgId: string) => unwrap(getProjects(orgId)),
+  
   create: (orgId: string, input: CreateProjectInput) =>
     unwrap(createProject(orgId, input)),
   update: (orgId: string, projectId: string, input: UpdateProjectInput) =>

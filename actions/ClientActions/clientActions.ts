@@ -1,13 +1,12 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { api } from "@/lib/api/client";
-import { Client, ClientFilters, CreateClientInput } from "@/types/crm";
-import { PaginationMeta } from "@/types/api";
+import { http } from "@/lib/api/clientV2";
+import type { Client, ClientFilters, CreateClientInput } from "@/types/crm";
+import type { PaginationMeta } from "@/types/api";
 
 function sanitizeClientPayload(raw: Record<string, any>): Record<string, any> {
-  const payload = {};
+  const payload: Record<string, any> = {};
 
   const stringFields = [
     "name",
@@ -21,6 +20,7 @@ function sanitizeClientPayload(raw: Record<string, any>): Record<string, any> {
     "instagram",
     "client_type",
   ];
+
   stringFields.forEach((key) => {
     if (
       raw[key] !== undefined &&
@@ -31,20 +31,9 @@ function sanitizeClientPayload(raw: Record<string, any>): Record<string, any> {
     }
   });
 
-  // // الفورم بيرسل الحقل باسم "type"، بس الـ backend بينتظره باسم "client_type"
-  // if (
-  //   raw.client_type !== undefined &&
-  //   raw.client_type !== null &&
-  //   String(raw.client_type).trim() !== ""
-  // ) {
-  //   payload.client_type = String(raw.client_type).trim();
-  // } else if (
-  //   raw.type !== undefined &&
-  //   raw.type !== null &&
-  //   String(raw.type).trim() !== ""
-  // ) {
-  //   payload.client_type = String(raw.type).trim();
-  // }
+  if (!payload.client_type && raw.type && String(raw.type).trim() !== "") {
+    payload.client_type = String(raw.type).trim();
+  }
 
   const numericFields = ["city_id", "industry_id", "organization_id"];
   numericFields.forEach((key) => {
@@ -53,13 +42,22 @@ function sanitizeClientPayload(raw: Record<string, any>): Record<string, any> {
       val !== undefined &&
       val !== null &&
       val !== "" &&
-      !isNaN(Number(val))
+      !Number.isNaN(Number(val))
     ) {
       payload[key] = Number(val);
     }
   });
 
   return payload;
+}
+
+function buildQueryString(params: Record<string, string | number>): string {
+  const sp = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    sp.set(key, String(value));
+  });
+  const str = sp.toString();
+  return str ? `?${str}` : "";
 }
 
 export async function getClients(
@@ -71,224 +69,192 @@ export async function getClients(
   data: Client[];
   meta: PaginationMeta;
 }> {
-  try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("token")?.value;
-
-    if (!token) {
-      return { success: false, message: "Unauthorized", data: [], meta: {} };
-    }
-
-    if (!orgId) {
-      return {
-        success: false,
-        message: "Organization ID is missing.",
-        data: [],
-        meta: {},
-      };
-    }
-
-    const {
-      city_id,
-      industry_id,
-      client_type,
-      name,
-      contact_info,
-      page,
-      perPage,
-    } = options;
-
-    const params: Record<string, string | number | boolean | undefined> = {
-      organization_id: orgId,
-    };
-
-    if (page) params.page = Number(page);
-    if (perPage) params.per_page = Number(perPage);
-    if (city_id) params.city_id = Number(city_id);
-    if (industry_id) params.industry_id = Number(industry_id);
-    if (client_type?.trim()) params.client_type = client_type.trim();
-    if (name?.trim()) params["search[name]"] = name.trim();
-    if (contact_info?.trim())
-      params["search[contact_info]"] = contact_info.trim();
-
-    const resdata = await api.get("/clients", {
-      token,
-      headers: { "X-Organization-ID": orgId },
-      params,
-      cache: "no-store",
-    });
-    console.log(resdata);
-    return {
-      success: true,
-      message: "Clients data fetched successfully.",
-      data: resdata?.data?.data || [],
-      meta: resdata?.data?.meta || {},
-    };
-  } catch (error) {
-    console.error("DEBUG getClients Error:", error);
+  if (!orgId) {
     return {
       success: false,
-      message:
-        error.data?.message ||
-        error.message ||
-        "An error occurred while fetching clients.",
+      message: "Organization ID is missing.",
       data: [],
       meta: {},
     };
   }
+
+  const {
+    city_id,
+    industry_id,
+    client_type,
+    name,
+    contact_info,
+    page,
+    perPage,
+  } = options;
+
+  const queryParams: Record<string, string | number> = {
+    organization_id: orgId,
+  };
+
+  if (page) queryParams.page = Number(page);
+  if (perPage) queryParams.per_page = Number(perPage);
+  if (city_id) queryParams.city_id = Number(city_id);
+  if (industry_id) queryParams.industry_id = Number(industry_id);
+  if (client_type?.trim()) queryParams.client_type = client_type.trim();
+  if (name?.trim()) queryParams["search[name]"] = name.trim();
+  if (contact_info?.trim()) {
+    queryParams["search[contact_info]"] = contact_info.trim();
+  }
+
+  const qs = buildQueryString(queryParams);
+  const res = await http<any>(`/clients${qs}`, {
+    method: "GET",
+    headers: { "X-Organization-ID": orgId },
+  });
+
+  if (!res.success) {
+    console.error("DEBUG getClients Error:", res);
+    return {
+      success: false,
+      message: res.error || "An error occurred while fetching clients.",
+      data: [],
+      meta: {},
+    };
+  }
+
+  const listData = Array.isArray(res.data?.data)
+    ? res.data.data
+    : Array.isArray(res.data)
+      ? res.data
+      : [];
+
+  return {
+    success: true,
+    message: "Clients data fetched successfully.",
+    data: listData,
+    meta: res.data?.meta || {},
+  };
 }
 
 export async function createClient(
   formDataPayload: CreateClientInput,
   orgId?: string,
-): Promise<{ success: boolean; message: string; data: Client }> {
-  try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("token")?.value;
-
-    if (!token) {
-      return { success: false, message: "Unauthorized", data: null };
-    }
-
-    if (!orgId) {
-      return {
-        success: false,
-        message: "Organization ID is missing.",
-        data: null,
-      };
-    }
-    const cleanedPayload = sanitizeClientPayload(formDataPayload);
-    const payload = {
-      ...cleanedPayload,
-      organization_id: Number(orgId),
-    };
-
-    const resdata = await api.post("/clients", payload, {
-      token,
-      headers: { "X-Organization-ID": orgId },
-    });
-    //console.log( "fffffffffffffffffff" , resdata);
-    revalidatePath(`/${orgId}/dashboard/clients`);
-
-    return {
-      success: true,
-      message: resdata?.data.message || "The client was created successfully",
-      data: resdata?.data?.data,
-    };
-  } catch (error) {
-    console.error("DEBUG createClient Error:", error);
-    console.error("DEBUG createClient Error data:", error.data);
-    console.error("DEBUG createClient Error message:", error.message);
+): Promise<{ success: boolean; message: string; data: Client | null }> {
+  if (!orgId) {
     return {
       success: false,
-      message:
-        error.data?.message ||
-        error.message ||
-        "An error occurred while creating the client.",
+      message: "Organization ID is missing.",
       data: null,
     };
   }
+
+  const cleanedPayload = sanitizeClientPayload(formDataPayload);
+  const payload = {
+    ...cleanedPayload,
+    organization_id: Number(orgId),
+  };
+
+  const res = await http<any>("/clients", {
+    method: "POST",
+    headers: { "X-Organization-ID": orgId },
+    body: payload,
+  });
+
+  if (!res.success) {
+    console.error("DEBUG createClient Error:", res);
+    return {
+      success: false,
+      message: res.error || "An error occurred while creating the client.",
+      data: null,
+    };
+  }
+
+  revalidatePath(`/${orgId}/dashboard/clients`);
+
+  return {
+    success: true,
+    message: res.data?.message || "The client was created successfully",
+    data: res.data?.data ?? res.data ?? null,
+  };
 }
 
 export async function updateClient(
   id: number,
-  formDataPayload: Client,
+  formDataPayload: Partial<Client> & Record<string, any>,
   orgId?: string,
 ): Promise<{
   success: boolean;
   message: string;
-  data: Client;
-  errors?: Record<string, string[] | string>;
+  data: Client | null;
+  errors?: Record<string, string[] | string> | null;
 }> {
-  try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("token")?.value;
-
-    if (!token) {
-      return { success: false, message: "Unauthorized", data: null };
-    }
-
-    if (!orgId) {
-      return {
-        success: false,
-        message: "Organization ID is missing.",
-        data: null,
-      };
-    }
-
-    const cleanedPayload = sanitizeClientPayload(formDataPayload);
-    const payload = {
-      ...cleanedPayload,
-      organization_id: Number(orgId),
-    };
-
-    const resdata = await api.patch(`/clients/${id}`, payload, {
-      token,
-      headers: { "X-Organization-ID": orgId },
-    });
-
-    revalidatePath(`/${orgId}/dashboard/clients`);
-
+  if (!orgId) {
     return {
-      success: true,
-      message: resdata?.data.message || "Client updated successfully",
-      data: resdata?.data?.data,
+      success: false,
+      message: "Organization ID is missing.",
+      data: null,
     };
-  } catch (error) {
-    console.error("DEBUG updateClient Error:", error);
+  }
+
+  const cleanedPayload = sanitizeClientPayload(formDataPayload);
+  const payload = {
+    ...cleanedPayload,
+    organization_id: Number(orgId),
+  };
+
+  const res = await http<any>(`/clients/${id}`, {
+    method: "PATCH",
+    headers: { "X-Organization-ID": orgId },
+    body: payload,
+  });
+
+  if (!res.success) {
+    console.error("DEBUG updateClient Error:", res);
+    const details = res.details as Record<string, any> | undefined;
     return {
       success: false,
       data: null,
-      message:
-        error.data?.message ||
-        error.message ||
-        "An error occurred while updating the client.",
-      errors: error.data?.errors || null,
+      message: res.error || "An error occurred while updating the client.",
+      errors: details?.errors || null,
     };
   }
+
+  revalidatePath(`/${orgId}/dashboard/clients`);
+
+  return {
+    success: true,
+    message: res.data?.message || "Client updated successfully",
+    data: res.data?.data ?? res.data ?? null,
+  };
 }
 
 export async function deleteClient(
   id: number,
   orgId?: string,
-): Promise<{ success: boolean; message: string; data?: Client }> {
-  try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("token")?.value;
-
-    if (!token) {
-      return { success: false, message: "Unauthorized", data: null };
-    }
-
-    if (!orgId) {
-      return {
-        success: false,
-        message: "Organization ID is missing.",
-        data: null,
-      };
-    }
-
-    const resdata = await api.delete(`/clients/${id}`, {
-      token,
-      headers: { "X-Organization-ID": orgId },
-    });
-
-    revalidatePath(`/${orgId}/dashboard/clients`);
-
+): Promise<{ success: boolean; message: string; data?: Client | null }> {
+  if (!orgId) {
     return {
-      success: true,
-      message: resdata?.data.message || "Client deleted successfully",
-      data: resdata?.data?.data,
+      success: false,
+      message: "Organization ID is missing.",
+      data: null,
     };
-  } catch (error) {
-    console.error("DEBUG deleteClient Error:", error);
+  }
+
+  const res = await http<any>(`/clients/${id}`, {
+    method: "DELETE",
+    headers: { "X-Organization-ID": orgId },
+  });
+
+  if (!res.success) {
+    console.error("DEBUG deleteClient Error:", res);
     return {
       success: false,
       data: null,
-      message:
-        error.data?.message ||
-        error.message ||
-        "An error occurred while deleting the client.",
+      message: res.error || "An error occurred while deleting the client.",
     };
   }
+
+  revalidatePath(`/${orgId}/dashboard/clients`);
+
+  return {
+    success: true,
+    message: res.data?.message || "Client deleted successfully",
+    data: res.data?.data ?? res.data ?? null,
+  };
 }

@@ -253,7 +253,8 @@ export interface Project {
   added_costs_total?: number | string;
   
   client?: Client;
-  current_version?: ProjectVersion;
+  client_details?: Client;
+  current_version: ProjectVersion;
   current_version_id?: number | string;
   
   deadline?: string;
