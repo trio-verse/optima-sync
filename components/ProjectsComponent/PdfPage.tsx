@@ -24,11 +24,10 @@ export default function PdfPage({
   const vId = Number(searchParams.get("versionId") || 0);
   const numProjectId = Number(projectId);
 
-  // جلب بيانات المشروع الحقيقية (105 / 81)
+
   const { data: rawProject, isPending } = useProject(orgId, numProjectId);
   const project: any = (rawProject as any)?.data ?? rawProject;
 
-  // هوك توليد PDF / تجميد الإصدار
   const generatePdfMutation = useGenerateQuotationPdf(orgId, numProjectId);
 
   const handlePrint = () => {
@@ -60,7 +59,7 @@ export default function PdfPage({
     );
   }
 
-  // استخراج الإصدار المطلوب (من النسخ المحفوظة أو الإصدار الحالي)
+  
   const versions = Array.isArray(project.freeze_versions_data)
     ? project.freeze_versions_data
     : [];
@@ -69,7 +68,7 @@ export default function PdfPage({
     project.current_version ||
     {};
 
-  // استخراج الميزات والتكاليف الفعلية
+
   const features = targetVersion.features_snapshot ?? project.features ?? [];
   const rawCosts = targetVersion.costs_snapshot ?? project.costs ?? [];
 
